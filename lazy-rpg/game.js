@@ -179,6 +179,25 @@ const WNAME={1:'나무 막대기',2:'철검',3:'황금검',4:'전설의 검'};
 const atkMul=()=>(1+S.lv*.06)*(1+(S.up?.atk||0)*.15);
 let ac=null,sfxOn=true;try{sfxOn=localStorage.getItem('lazyrpgSfx')!=='0'}catch(e){}
 function tone(f,t0,d,type='triangle',v=.18,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+d+.05)}
+const BGM={on:false,g:null,tm:null,next:0,step:0};
+const MEL=[76,0,79,0,84,83,81,79, 81,0,76,0,72,74,76,0, 77,0,81,0,84,0,81,77, 79,0,74,0,71,74,79,0, 76,79,84,79,76,0,72,0, 81,79,76,74,72,0,69,0, 77,76,74,72,77,0,81,0, 79,0,83,0,86,0,0,0];
+const ROOT=[48,45,41,43,48,45,41,43];
+const hz=n=>440*2**((n-69)/12);
+function bnote(f,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(BGM.g);o.start(t);o.stop(t+d+.05)}
+function bhat(t,v){if(!nz)noise(t,.001,.0001,1000,1000);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nz;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(f).connect(g).connect(BGM.g);s.start(t);s.stop(t+.06)}
+function bgmTick(){const e=.25;while(BGM.next<ac.currentTime+.3){const i=BGM.step%64,t=BGM.next,bar=Math.floor(i/8),k=i%8;
+  if(MEL[i])bnote(hz(MEL[i]),t,e*1.6,'square',.05);
+  bnote(hz(ROOT[bar]+(k%2?12:0)),t,e*.9,'triangle',.16);
+  if(k%4===0)bnote(110,t,.12,'sine',.25);
+  if(k%2)bhat(t,.05);
+  BGM.next+=e;BGM.step++}}
+function startBgm(){if(BGM.on||!sfxOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();
+ BGM.g=ac.createGain();BGM.g.gain.setValueAtTime(0,ac.currentTime);BGM.g.gain.linearRampToValueAtTime(.55,ac.currentTime+1);BGM.g.connect(ac.destination);
+ BGM.on=true;BGM.step=0;BGM.next=ac.currentTime+.1;bgmTick();BGM.tm=setInterval(bgmTick,100)}catch(e){}}
+function stopBgm(){if(!BGM.on)return;BGM.on=false;clearInterval(BGM.tm);try{const g=BGM.g;g.gain.cancelScheduledValues(ac.currentTime);g.gain.setValueAtTime(g.gain.value,ac.currentTime);g.gain.linearRampToValueAtTime(0,ac.currentTime+1.2);setTimeout(()=>g.disconnect(),1400)}catch(e){}}
+let wantBgm=false;
+addEventListener('pointerdown',()=>{if(wantBgm)startBgm()},true);addEventListener('keydown',()=>{if(wantBgm)startBgm()},true);
+function intro(lines,done){wantBgm=true;scene(lines,'',()=>{wantBgm=false;stopBgm();done&&done()});try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='running')startBgm()}catch(e){}}
 function sfx(k){if(!sfxOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();const t=ac.currentTime;
  if(k==='up'){tone(220,t,.25,'sawtooth',.06,880);[523,659,784,1047].forEach((f,i)=>tone(f,t+.08+i*.07,.35));[1568,2093,2637].forEach((f,i)=>tone(f,t+.4+i*.05,.25,'sine',.08))}
  if(k==='tier'){[523,659,784].forEach((f,i)=>tone(f,t+i*.1,.3,'square',.07));tone(1047,t+.32,.9,'triangle',.2);tone(1319,t+.32,.9,'sine',.1);[2093,2637,3136,2637].forEach((f,i)=>tone(f,t+.5+i*.06,.2,'sine',.06))}
@@ -365,7 +384,7 @@ $('ups').addEventListener('click',e=>{const b=e.target.closest('button');if(b)bu
 const askOn=()=>{if(!$('story').classList.contains('on'))$('ask').classList.add('on')};
 $('restart').onclick=askOn;$('reset').onclick=askOn;
 $('askno').onclick=()=>$('ask').classList.remove('on');
-$('askyes').onclick=()=>{$('ask').classList.remove('on');$('mer').classList.remove('on');lock=false;S=fresh();render();scene(PRO,'',firstHelp)};
+$('askyes').onclick=()=>{$('ask').classList.remove('on');$('mer').classList.remove('on');lock=false;S=fresh();render();intro(PRO,firstHelp)};
 function showHelp(){$('helpok').textContent='닫기';$('hitems').innerHTML=Object.values(ITEMS).map(it=>`<div>${it.ic}<span><b>${it.n}</b><small>${it.d} · 코인 ${it.p}</small></span></div>`).join('');$('help').classList.add('on');$('helpok').focus()}
 function firstHelp(){let seen=false;try{seen=localStorage.getItem('lazyrpgHelp')==='1'}catch(e){}if(!seen){showHelp();$('helpok').textContent='알겠어요, 시작!'}}
 $('helpb').onclick=showHelp;$('helpq').onclick=showHelp;$('a6').onclick=showHelp;
@@ -375,11 +394,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('help').classList.contains
 
 function toggleVoice(){voiceOn=!voiceOn;try{localStorage.setItem('lazyrpgVoice',voiceOn?'1':'0')}catch(e){}if(!voiceOn)hush();vUI();if($('story').classList.contains('on')&&!tw)schedule()}
 $('tvoice').onclick=toggleVoice;
-function sfxUI(){const b=$('sfxb');b.classList.toggle('off',!sfxOn);b.textContent=sfxOn?'효과음 ON':'효과음 OFF';b.setAttribute('aria-pressed',sfxOn)}
-$('sfxb').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('lazyrpgSfx',sfxOn?'1':'0')}catch(e){}sfxUI();if(sfxOn)sfx('up')};sfxUI();
+function sfxUI(){const b=$('sfxb');b.classList.toggle('off',!sfxOn);b.textContent=sfxOn?'소리 ON':'소리 OFF';b.setAttribute('aria-pressed',sfxOn)}
+$('sfxb').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('lazyrpgSfx',sfxOn?'1':'0')}catch(e){}sfxUI();if(sfxOn){sfx('up');if(wantBgm)startBgm()}else stopBgm()};sfxUI();
 (async()=>{try{tts=await window.claude?.use?.('tts')}catch(e){tts=null}vUI();
  if(tts){try{tts.onState(({state})=>document.querySelectorAll('#svoice,#tvoice').forEach(b=>b.classList.toggle('talk',state==='speaking')))}catch(e){}}})();
 autoUI();
-const start=d=>{const sv=(d&&d.mons)?d:load();S=sv||fresh();S.up=Object.assign({atk:0,hp:0,def:0,crit:0,heal:0},S.up);S.gold=S.gold||0;S.bag=S.bag||[];render();if(!sv)scene(PRO,'',firstHelp);window.claude?.hot?.snapshot?.(()=>S)};
+const start=d=>{const sv=(d&&d.mons)?d:load();S=sv||fresh();S.up=Object.assign({atk:0,hp:0,def:0,crit:0,heal:0},S.up);S.gold=S.gold||0;S.bag=S.bag||[];render();if(!sv)intro(PRO,firstHelp);else intro([['','이어서 하려면 화면을 누르세요.','title']]);window.claude?.hot?.snapshot?.(()=>S)};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
