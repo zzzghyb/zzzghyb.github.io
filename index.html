@@ -3,277 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>여양고 오늘의 급식 3D</title>
-<meta name="claude:search" content="여양고등학교 급식을 날짜별로 골라 3D 식판 모형으로 보여 주는 페이지입니다. 날짜를 바꾸거나 이전·다음 급식일로 넘기고, 점심과 저녁을 골라 식판을 돌리고 확대해 볼 수 있습니다. 노란 바탕에 스테인리스 식판이 놓인 급식표 겸 3D 뷰어로, 아래에 메뉴 목록과 열량이 있습니다.">
+<title>zzzghyb 포트폴리오</title>
+<meta name="description" content="zzzghyb가 만든 웹 프로젝트 모음입니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#FFD23F,#1d1b16);--ink:light-dark(#1c1a14,#f4efe2);--card:light-dark(#fffaf0,#2a2720);--line:light-dark(#1c1a1426,#f4efe226);--acc:light-dark(#c8321c,#ff7a5c);--soft:light-dark(#5a5340,#c9c1ab)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0b1433;--ink:#f2f4fb;--soft:#a9b2d6;--line:#ffffff1f;--card:#131e47;--a:#3b4fd8;--b:#4fc1c6;--c:#f7e463;--d:#e8452c}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.05}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
 .in{max-width:1240px;margin:0 auto;padding:0 20px}
-button,input{font:inherit;font-size:16px;min-height:44px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink)}
-button{padding:0 16px;cursor:pointer}
-button.on{background:var(--ink);color:var(--bg)}
-button:disabled{opacity:.4;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3{font-family:"Red Hat Display","Noto Sans KR",sans-serif;font-weight:800;margin:0;line-height:1.05}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{padding:26px 0 14px}
-header h1{font-size:clamp(34px,6vw,52px)}
-#sub{margin:8px 0 0;font-size:18px;font-weight:500}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
-.bar input{padding:0 14px;background:var(--card);border-color:var(--ink)}
-.sp{flex:1 1 0}
+.top{padding:56px 0 40px}
+.top h1{font-size:clamp(44px,9vw,96px);letter-spacing:-0.02em}
+.top p{margin:14px 0 0;font-size:18px;color:var(--soft);max-width:36em}
+.scale{display:flex;height:10px;margin-top:32px;border-radius:999px;overflow:hidden}
+.scale i{flex:1}
 </style>
-<header><div class="in">
-<h1>급식, 식판째로</h1>
-<p id="sub">여양고등학교</p>
-<div class="bar">
-<button id="prev" aria-label="이전 급식일">‹ 이전</button>
-<input type="date" id="date" aria-label="날짜 고르기">
-<button id="next" aria-label="다음 급식일">다음 ›</button>
-<button id="today">오늘</button>
-<span class="sp"></span>
-<button id="bL" class="on">점심</button><button id="bD">저녁</button><button id="bT">이름표 숨기기</button>
-</div>
+<header class="top"><div class="in">
+<h1>zzzghyb</h1>
+<p>직접 만든 웹 프로젝트를 모아 둔 곳입니다.</p>
+<div class="scale" aria-hidden="true"><i style="background:var(--a)"></i><i style="background:var(--b)"></i><i style="background:var(--c)"></i><i style="background:var(--d)"></i></div>
 </div></header>
 <style>
-#wrap{position:relative;height:min(64vh,600px);min-height:380px;border-radius:24px;background:light-dark(#ffe58a,#24221b);overflow:hidden;cursor:grab;touch-action:none}
-#cv{display:block;width:100%;height:100%}
-#labels{position:absolute;inset:0;pointer-events:none}
-.lbl{position:absolute;transform:translate(-50%,-100%);font-size:13px;padding:3px 9px;border-radius:8px;background:var(--card);color:var(--ink);border:1.5px solid var(--ink);white-space:nowrap}
-.hint{position:absolute;left:16px;bottom:12px;font-size:13px;color:var(--soft)}
-#kcal{position:absolute;right:16px;top:14px;font-family:Jua,sans-serif;font-size:22px;color:var(--acc)}
-#empty{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px;font-family:Jua,sans-serif;font-size:26px}
-#empty small{display:block;font-family:"Noto Sans KR",sans-serif;font-size:15px;color:var(--soft);margin-top:8px}
+.sec h2{font-size:32px;margin-bottom:20px}
+.proj{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:24px}
+.card{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--card);border-radius:24px;overflow:hidden;text-decoration:none;border:1px solid var(--line);transition:transform .2s}
+.card:hover{transform:translateY(-4px)}
+.card:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.pic{background:#FFD23F;display:grid;place-items:center;padding:20px;min-height:240px}
+.pic svg{width:100%;max-width:320px;height:auto}
+.txt{padding:26px 26px 24px;display:flex;flex-direction:column;gap:10px}
+.txt h3{font-size:28px}
+.txt p{margin:0;color:var(--soft)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
+.tags span{font-size:13px;padding:3px 10px;border-radius:999px;background:#ffffff14;color:var(--ink)}
+.go{font-weight:700;color:var(--c)}
+@media(max-width:620px){.card{grid-template-columns:1fr}}
+footer{padding:56px 0 40px;color:var(--soft);font-size:14px}
 </style>
-<div class="in"><div id="wrap"><canvas id="cv"></canvas><div id="labels"></div><div id="kcal"></div><div id="empty"></div><div class="hint">끌어서 돌리기 · 휠이나 두 손가락으로 확대</div></div></div>
-<style>
-.menus{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;padding:28px 0 12px}
-.m{background:var(--card);border-radius:20px;padding:22px 24px}
-.m h2{font-size:32px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.m h2 span{font-size:18px;color:var(--acc)}
-.m ul{list-style:none;padding:0;margin:14px 0 0}
-.m li{padding:9px 0;border-top:1px solid var(--line)}
-.m li b{font-weight:500;font-size:13px;color:var(--acc);margin-left:6px}
-.m p{margin:14px 0 0;color:var(--soft)}
-footer{padding:8px 0 36px;font-size:13px;color:var(--soft)}
-</style>
-<div class="in">
-<div class="menus" id="menus"></div>
-<footer id="foot">메뉴는 나이스 교육정보 개방 포털에서 바로 불러옵니다. 3D 모형은 메뉴 이름을 보고 일반적인 요리 모습을 본떠 만든 것으로 실제 배식 모습과 다를 수 있습니다.</footer>
+<main class="sec"><div class="in">
+<h2>프로젝트</h2>
+<div class="proj">
+<a class="card" href="meal/">
+<div class="pic">
+<svg viewBox="0 0 320 220" role="img" aria-label="급식 식판 그림">
+<rect x="10" y="20" width="300" height="190" rx="22" fill="#cdd1d6"/>
+<rect x="22" y="32" width="276" height="166" rx="16" fill="#e2e5e9"/>
+<rect x="34" y="44" width="60" height="58" rx="10" fill="#bcc1c7"/><rect x="102" y="44" width="60" height="58" rx="10" fill="#bcc1c7"/><rect x="170" y="44" width="60" height="58" rx="10" fill="#bcc1c7"/><rect x="238" y="44" width="48" height="58" rx="10" fill="#bcc1c7"/>
+<g fill="#6e3a1e"><circle cx="54" cy="70" r="9"/><circle cx="72" cy="64" r="8"/><circle cx="66" cy="84" r="9"/></g>
+<g stroke="#e4573a" stroke-width="3" stroke-linecap="round"><path d="M112 60l20 8M118 76l22-4M124 90l18 2M140 58l12 12"/></g>
+<g fill="#f2c64a"><rect x="180" y="58" width="18" height="14" rx="3"/><rect x="202" y="62" width="18" height="14" rx="3"/><rect x="188" y="78" width="18" height="14" rx="3"/></g>
+<g fill="#d23a22"><ellipse cx="256" cy="66" rx="12" ry="5"/><ellipse cx="266" cy="80" rx="12" ry="5"/><ellipse cx="254" cy="90" rx="10" ry="4"/></g>
+<rect x="34" y="112" width="120" height="76" rx="12" fill="#bcc1c7"/><rect x="166" y="112" width="120" height="76" rx="12" fill="#bcc1c7"/>
+<ellipse cx="94" cy="150" rx="44" ry="26" fill="#f3efe6"/>
+<g fill="#5b3a2e"><circle cx="80" cy="144" r="2"/><circle cx="100" cy="152" r="2"/><circle cx="110" cy="142" r="2"/><circle cx="88" cy="158" r="2"/></g>
+<ellipse cx="226" cy="150" rx="44" ry="26" fill="#efe3c8"/>
+<g fill="#5ea83a"><circle cx="210" cy="146" r="3"/><circle cx="236" cy="156" r="3"/><circle cx="244" cy="142" r="3"/></g>
+</svg>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-{
-const DATA={};
-const API='https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=Q10&SD_SCHUL_CODE=7140227&MLSV_YMD=';
-const clean=d=>d.split('<br/>').map(s=>s.replace(/\([0-9.\s]+\)/g,'').replace(/[*\-]+|ㅅ/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
-async function fetchDay(k){if(DATA[k])return DATA[k];const r=await fetch(API+k);const j=await r.json();const day={};
-(j.mealServiceDietInfo?.[1]?.row||[]).forEach(x=>{const m=/중/.test(x.MMEAL_SC_NM)?'L':/석/.test(x.MMEAL_SC_NM)?'D':'B';day[m]={kcal:(x.CAL_INFO||'').replace('Kcal','').trim(),items:clean(x.DDISH_NM||'')}});
-return DATA[k]=day}
-const shift=(k,n)=>{const d=new Date(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6));do d.setDate(d.getDate()+n);while(d.getDay()===0||d.getDay()===6);return localISO(d)};
-const WD='일월화수목금토';
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SEA=/새우|오징어|해물|낙지|골뱅이|굴소스|^굴|전복|생선|고등어|삼치|가자미|갈치|코다리|꽁치|명태|멸치|어묵|맛살|크래미|참치|다시마|가다랑어|가마보꼬|대구살|미역|파래|아욱.*새우/;
-const localISO=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
-const toInput=k=>k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6);
-const fromInput=v=>v.replace(/-/g,'');
-const fmt=k=>{const d=new Date(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6));return `${d.getMonth()+1}월 ${d.getDate()}일(${WD[d.getDay()]})`};
-const short=s=>s.split('/')[0].replace(/&소스|케찹|케첩/g,'').trim();
-
-const RULES=[
-['sauce',/^(양념장|피클|맛김|다시마\/초장|연두부\/양념장)$/],
-['sauce',/카레소스$|짜장소스$/],
-['jeon',/동그랑땡|계란전|계란말이/],
-['rice',/(밥|죽|오므라이스|덮밥)(?!버거)|^친환경/],
-['soup',/(국|(?<!그라|맛)탕(?!수|종)|찌개|스프|국수|우동|냉면|짬뽕|수제비|라면|소바|탕면|막국수|짜장면|개장|면$)(?!.*(무침|볶음|불고기))/],
-['kimchi',/김치( 담)?$|깍두기|겉절이|석박지|섞박지|짱아치|장아찌/],
-['drink',/(주스|쥬스|에이드|우유|매실차|레몬차|유자차|식혜|음료|요구르트|요플레|썬|쿨$|미숫가루|코코아|짜요짜요|프루티캔)(?!.*빵)/],
-['fruit',/^(귤|바나나|사과|포도|청포도|수박|파인애플|망고|키위|자두|오렌지|모듬과일|달콤한친환경토마토|자두나무|방울토마토)(생과)?([\/,].*)?$/],
-['tteok',/떡볶이|떡꼬지|소떡|떡강정|떡꼬치/],
-['mandu',/만두(?!.*(국|탕))/],
-['dessert',/케익|케이크|빵|파이|도넛|와플|쿠키|마카롱|타르트|츄러스|추러스|꽈배기|과자|오예스|앙슈|크로와상|크로폴|토스트|샌드위치|아이스크림|아이스망고바|찰떡|젤리|푸딩|제리뽀|설기|팔미어|생지|산도|맛탕|바게트|슈$|모찌|브레드|브륄레|비쵸비|물떡/],
-['fried',/치킨|강정|까스|튀김|탕수|너겟|고로케|핫도그|텐더|유린기|닭꼬지|닭윙|버팔로봉|볼$|멘보샤|짜조|꿔바로우|깐풍|깐쇼|감자튀김|핫바|치즈볼|꼬지|가마보꼬|타코야끼|파닭|스틱/],
-['greens2',/찜나물|깻잎|연근조림|곤약|나물볶음|버섯볶음|감자채|가지애호박|진미채|멸치/],
-['jeon',/전$|전\/|전 |계란말이|동그랑땡|스크램블|오믈렛|계란두부|육전/],
-['fish',/고등어|삼치|가자미|갈치|코다리|꽁치|명태|생선/],
-['pasta',/스파게티|그라탕|피자|파스타|푸실리|또띠아|퀘사디아|오븐구이|잡채/],
-['galbi',/갈비|찜|조림|장육|등뼈|함박|스테이크|떡갈비|수육|마파두부/],
-['bulgogi',/불고기|제육|볶음|구이|닭갈비|두르치기|두루치기|오리훈제|소시지|삼겹살|돈육김치/],
-['greens',/생채/],
-['greens2',/나물|무침|샐러드|쌈|숙주|시금치|브로컬리|브로콜리/]
-];
-const kind=s=>{for(const [k,r] of RULES)if(r.test(s))return k;return 'blob'};
-function soupColor(s){if(/된장|아욱|우거지/.test(s))return 0x9C6B32;if(/김치|육개장|마라|짬뽕|매운|얼큰|고추장|순두부|부대|만두육개장/.test(s))return 0xC5361E;if(/미역/.test(s))return 0x5E6B2E;if(/스프/.test(s))return 0xF0DFA8;if(/짜장/.test(s))return 0x3B2414;if(/냉면|소바|막국수/.test(s))return 0x8A6A3E;if(/콩나물|계란|떡국|만두국|곰탕|국수/.test(s))return 0xEBDDB8;return 0xD9B36A}
-function hashColor(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;const p=[0xC8693A,0x9C5A2E,0xE0A33C,0x7FA83E,0xD9452E,0xB98A5A,0x8C3A18];return p[h%p.length]}
-
-const wrap=document.getElementById('wrap'),cv=document.getElementById('cv'),lbBox=document.getElementById('labels'),kcalEl=document.getElementById('kcal'),emptyEl=document.getElementById('empty');
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;
-const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(36,1,0.1,100);
-S.add(new THREE.HemisphereLight(0xffffff,0x8a8a8a,0.7));
-const dl=new THREE.DirectionalLight(0xffffff,0.75);dl.position.set(5,12,7);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);
-Object.assign(dl.shadow.camera,{left:-10,right:10,top:10,bottom:-10});S.add(dl);
-const root=new THREE.Group();S.add(root);
-const MC={};const M=(c,r)=>{const k=c+'_'+(r||0.6);return MC[k]||(MC[k]=new THREE.MeshStandardMaterial({color:c,roughness:r||0.6}))};
-const steel=new THREE.MeshStandardMaterial({color:0xCDD1D6,roughness:0.3,metalness:0.65});
-let seed=1;const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
-const rnd=(a,b)=>a+rand()*(b-a);
-let G;
-function add(geo,mat,x,y,z,rx,ry,rz,sx,sy,sz){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);if(sx)m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;G.add(m);return m}
-function box(w,h,d,mat,x,y,z){return add(new THREE.BoxGeometry(w,h,d),mat,x,y,z)}
-const sph=new THREE.SphereGeometry(1,16,12);
-function bowl(r,x,z,fill){add(new THREE.CylinderGeometry(r,r*0.72,0.75,48,1,true),steel,x,0.47,z);
-add(new THREE.CircleGeometry(r*0.72,40),steel,x,0.11,z,-Math.PI/2);
-add(new THREE.TorusGeometry(r,0.04,8,48),steel,x,0.85,z,Math.PI/2);
-if(fill!==undefined)add(new THREE.CircleGeometry(r*0.95,40),M(fill,0.25),x,0.7,z,-Math.PI/2)}
-const F={
-rice(x,z,w,d,s){bowl(1.3,x,z);let base=0xF3EFE6,dots=[0x5B3A2E,0xB89A6A,0xFFFFFF];
-if(/카레|가쓰동/.test(s))base=0xE0A33C;else if(/짜장/.test(s))base=0x4A2C17;else if(/볶음밥|김치볶음|나시고랭|하와이안|김밥볶음/.test(s)){base=0xE7B866;dots=[0xD9442B,0x4C9A3A,0xF5D547]}else if(/오므라이스/.test(s))base=0xF2C84B;else if(/죽/.test(s))base=0xEFE6CF;
-add(sph,M(base,0.9),x,0.62,z,0,0,0,1.18,0.32,1.18);
-for(let i=0;i<70;i++){const a=rnd(0,6.28),r=Math.sqrt(rand())*1.05;add(sph,M(dots[i%3],0.8),x+Math.cos(a)*r,0.62+0.3*Math.sqrt(1-(r/1.18)**2),z+Math.sin(a)*r,0,a,0,0.07,0.04,0.04)}
-if(/덮밥|가쓰동|마요|장조림|고추참치/.test(s))for(let i=0;i<8;i++)add(sph,M(i%2?0x8B4A22:0xC0782A,0.5),x+rnd(-0.6,0.6),0.88,z+rnd(-0.6,0.6),0,rnd(0,3),0,0.26,0.08,0.18)},
-soup(x,z,w,d,s){const c=soupColor(s);bowl(1.3,x,z,c);
-if(/면|국수|우동|소바|수제비|라면/.test(s)){const nc=/짜장|소바|냉면|막국수/.test(s)?0xB89668:0xF3E3B8;for(let i=0;i<14;i++){const a=rnd(0,6.28);add(new THREE.TorusGeometry(rnd(0.2,0.5),0.04,6,24,rnd(2,4)),M(nc,0.5),x+Math.cos(a)*rnd(0,0.5),0.73,z+Math.sin(a)*rnd(0,0.5),Math.PI/2,0,a)}}
-else if(/콩나물/.test(s)){for(let i=0;i<20;i++){const a=rnd(0,6.28),r=rnd(0,0.9);add(new THREE.CylinderGeometry(0.025,0.025,0.55,6),M(0xF2EBC8),x+Math.cos(a)*r,0.73,z+Math.sin(a)*r,Math.PI/2,0,a)}}
-else if(/떡국|떡만두/.test(s)){for(let i=0;i<12;i++)add(sph,M(0xF7F3EA,0.4),x+rnd(-0.8,0.8),0.72,z+rnd(-0.8,0.8),0,rnd(0,3),0,0.28,0.04,0.16)}
-else for(let i=0;i<7;i++)add(sph,M(i%2?0xE9D2A6:0x8B5A33,0.7),x+rnd(-0.75,0.75),0.72,z+rnd(-0.75,0.75),0,rnd(0,3),0,rnd(0.14,0.24),0.08,rnd(0.12,0.18));
-if(/계란/.test(s))for(let i=0;i<7;i++)add(sph,M(0xF7D774,0.7),x+rnd(-0.8,0.8),0.73,z+rnd(-0.8,0.8),0,rnd(0,3),0,0.3,0.03,0.12);
-for(let i=0;i<12;i++)add(new THREE.CylinderGeometry(0.05,0.05,0.04,10),M(0x5EA83A),x+rnd(-0.9,0.9),0.73,z+rnd(-0.9,0.9))},
-kimchi(x,z,w,d){for(let i=0;i<9;i++){const px=x+rnd(-w/3,w/3),pz=z+rnd(-d/3,d/3),ry=rnd(0,3);add(sph,M(0xD23A22,0.4),px,0.25+rnd(0,0.12),pz,rnd(-0.4,0.4),ry,0,0.4,0.06,0.17);add(sph,M(0xF3E6CC,0.6),px,0.2,pz,0,ry,0,0.3,0.05,0.08)}},
-drink(x,z,w,d,s){let c=0xF0A030;if(/포도/.test(s))c=0x5B2A6E;else if(/초코|코코아/.test(s))c=0x6B4226;else if(/우유|요구르트|요플레|미숫가루/.test(s))c=/딸기/.test(s)?0xF4B6C2:/바나나/.test(s)?0xF7E3A0:0xF6F2EA;else if(/사과|청포도|매실|레몬/.test(s))c=0xE9D97A;
-add(new THREE.CylinderGeometry(0.42,0.34,0.95,28,1,true),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0.35,roughness:0.1}),x,0.58,z);
-add(new THREE.CylinderGeometry(0.4,0.34,0.75,28),M(c,0.3),x,0.48,z);add(new THREE.CylinderGeometry(0.03,0.03,1.2,8),M(0xE04848),x+0.15,0.9,z,0,0,0.25)},
-fruit(x,z,w,d,s){let c=0xF39A1E,n=4,r=0.32,el=1;if(/바나나/.test(s)){for(let i=0;i<3;i++)add(new THREE.TorusGeometry(0.55,0.11,8,20,2.2),M(0xF5D547,0.5),x+(i-1)*0.25,0.25,z,Math.PI/2,0,0.5+i*0.1);return}
-if(/포도|청포도/.test(s)){c=/청/.test(s)?0x9CC45A:0x5B2A6E;n=16;r=0.14}else if(/수박/.test(s)){for(let i=0;i<3;i++){add(new THREE.CylinderGeometry(0.6,0.6,0.18,20,1,false,0,1.4),M(0xE8473A),x+(i-1)*0.4,0.28,z,Math.PI/2,0,0)}return}else if(/파인애플|망고/.test(s)){for(let i=0;i<8;i++)box(0.3,0.25,0.3,M(0xF5C84B,0.5),x+rnd(-w/3,w/3),0.25,z+rnd(-d/3,d/3));return}else if(/토마토/.test(s)){c=0xD92E22;n=8;r=0.17}else if(/사과/.test(s))c=0xC62D2D;else if(/키위/.test(s))c=0x7A9A2E;else if(/자두/.test(s))c=0x8E2346;
-for(let i=0;i<n;i++)add(sph,M(c,0.35),x+rnd(-w/3.2,w/3.2),0.2+r,z+rnd(-d/3.2,d/3.2),0,0,0,r,r*el,r)},
-tteok(x,z,w,d,s){if(/떡볶이/.test(s)){add(sph,M(0xC8321C,0.3),x,0.15,z,0,0,0,w*0.42,0.05,d*0.38);for(let i=0;i<16;i++)add(new THREE.CylinderGeometry(0.09,0.09,0.45,12),M(0xE85A3A,0.35),x+rnd(-w/3,w/3),0.24,z+rnd(-d/3,d/3),Math.PI/2,0,rnd(0,3));
-for(let i=0;i<5;i++)box(0.35,0.04,0.2,M(0xD9B88A),x+rnd(-w/3,w/3),0.3,z+rnd(-d/3,d/3));return}
-for(let k=0;k<3;k++){const pz=z+(k-1)*0.42;add(new THREE.CylinderGeometry(0.025,0.025,w*0.85,6),M(0xD8B47A),x,0.25,pz,0,0,Math.PI/2);
-for(let i=0;i<4;i++){const sau=/소떡/.test(s)&&i%2;add(sau?new THREE.CylinderGeometry(0.11,0.11,0.25,12):new THREE.BoxGeometry(0.22,0.22,0.22),M(sau?0x9B4A28:0xC8361F,0.35),x-w*0.3+i*w*0.2,0.25,pz,0,0,sau?Math.PI/2:0)}}},
-mandu(x,z,w,d,s){const fried=/군|팝|탕수|타코/.test(s);for(let i=0;i<5;i++){const px=x+(i%3-1)*w*0.27,pz=z+(i<3?-0.3:0.3);add(new THREE.SphereGeometry(0.3,20,12,0,6.28,0,Math.PI/2),M(fried?0xD9A45A:0xF5EEDC,0.8),px,0.12,pz,0,rnd(0,3),0,1,0.9,0.7)}},
-dessert(x,z,w,d,s){let top=0xF6EBDD,base=0xE9B872;if(/초코|오예스|코코아/.test(s)){top=0x5A3A26;base=0x7A4B2E}else if(/딸기/.test(s))top=0xF4A6B4;else if(/블루베리/.test(s))top=0x6A6FB8;
-if(/젤리|제리뽀|푸딩/.test(s)){add(new THREE.CylinderGeometry(0.35,0.4,0.5,24),new THREE.MeshStandardMaterial({color:/포도/.test(s)?0x7B3A9A:/망고/.test(s)?0xF5B83A:0xF2D27A,roughness:0.1,transparent:true,opacity:0.85}),x,0.35,z);return}
-if(/아이스/.test(s)){add(new THREE.ConeGeometry(0.28,0.8,20),M(0xD9A35A),x,0.45,z,Math.PI,0,0);add(sph,M(0xF6EBDD,0.4),x,0.92,z,0,0,0,0.3,0.28,0.3);return}
-if(/도넛/.test(s)){add(new THREE.TorusGeometry(0.4,0.17,14,28),M(base,0.6),x,0.3,z,Math.PI/2);add(new THREE.TorusGeometry(0.4,0.12,10,28),M(0x6B3A23,0.4),x,0.38,z,Math.PI/2);return}
-if(/파이|와플|쿠키|과자|크로와상|토스트|샌드위치|팔미어|꽈배기|츄러스/.test(s)){for(let i=0;i<3;i++)add(new THREE.BoxGeometry(0.8,0.16,0.6),M(i%2?base:0xD8A24E,0.8),x+rnd(-0.15,0.15),0.22+i*0.12,z+rnd(-0.15,0.15),0,rnd(0,1),0);if(/초코|딸기|블루베리|생크림/.test(s))add(sph,M(top,0.4),x,0.6,z,0,0,0,0.35,0.08,0.28);return}
-if(/빵/.test(s)){add(sph,M(0xD99A4E,0.8),x,0.3,z,0,0,0,0.55,0.32,0.45);if(/크림|생크림|딸기|쨈/.test(s))add(sph,M(top,0.4),x,0.58,z,0,0,0,0.25,0.08,0.2);return}
-add(new THREE.CylinderGeometry(0.42,0.32,0.45,24),M(0xE9D2B0),x,0.33,z);add(new THREE.CylinderGeometry(0.44,0.44,0.1,24),M(base,0.8),x,0.6,z);add(sph,M(top,0.4),x,0.72,z,0,0,0,0.38,0.25,0.38)},
-fried(x,z,w,d,s){const glaze=/양념|강정|탕수|깐풍|깐쇼|칠리|간장|데리|꿔바로우|맵코|불닭/.test(s);const c=/까스/.test(s)?0xC98A3A:0xD0892F;
-if(/까스|핫바|핫도그|텐더/.test(s)){for(let i=0;i<4;i++)add(new THREE.BoxGeometry(/핫도그|핫바/.test(s)?0.25:0.7,0.18,/핫도그|핫바/.test(s)?0.9:0.35),M(c,0.95),x-w*0.15+i*w*0.12,0.24+i*0.06,z,0,0.5,0)}
-else for(let i=0;i<8;i++){const px=x+rnd(-w/3,w/4),pz=z+rnd(-d/3,d/3);for(let j=0;j<3;j++)add(sph,M(glaze?(j?0x8E3A1A:0xA4461F):(j?c:0xC0782A),glaze?0.35:0.95),px+rnd(-0.1,0.1),0.3+rnd(0,0.08),pz+rnd(-0.1,0.1),0,0,0,0.2,0.16,0.18)}
-if(/새우/.test(s))for(let i=0;i<3;i++)add(new THREE.TorusGeometry(0.2,0.08,8,14,4),M(0xE9A060),x+rnd(-w/3,w/3),0.45,z+rnd(-d/3,d/3),Math.PI/2,0,rnd(0,6));
-if(/샐러드/.test(s))for(let i=0;i<5;i++)add(sph,M(0x7DBE4A,0.6),x+w*0.32,0.25,z+rnd(-d/3,d/3),rnd(-0.5,0.5),rnd(0,3),0,0.3,0.05,0.2)},
-jeon(x,z,w,d,s){const c=/김치/.test(s)?0xD9622E:/감자/.test(s)?0xE7C26A:0xF2C64A;for(let i=0;i<5;i++){const px=x+(i%3-1)*w*0.27,pz=z+(i<3?-0.3:0.3),up=i>2?0.1:0;
-if(/동그랑땡/.test(s))add(new THREE.CylinderGeometry(0.28,0.28,0.12,20),M(0xD4A04A,0.7),px,0.22+up,pz);
-else if(/말이/.test(s)){add(new THREE.CylinderGeometry(0.22,0.22,0.55,20),M(0xF2C64A,0.6),px,0.3+up,pz,Math.PI/2,0,0)}
-else if(/스크램블|오믈렛/.test(s))add(sph,M(0xF5D547,0.7),px,0.24,pz,0,0,0,0.32,0.12,0.26);
-else add(new THREE.BoxGeometry(0.55,0.12,0.45),M(c,0.7),px,0.22+up,pz,0,rnd(-0.3,0.3),0)}},
-fish(x,z,w,d,s){for(let i=0;i<2;i++){const pz=z+(i-0.5)*0.55;add(sph,M(/카레/.test(s)?0xD9A33A:0xA8743A,0.6),x,0.28,pz,0,0,0,w*0.32,0.13,0.22);add(new THREE.ConeGeometry(0.18,0.35,4),M(0x7A5230),x+w*0.36,0.28,pz,0,0,-Math.PI/2)}
-if(/양념|소스|조림/.test(s))add(sph,M(0xA0381C,0.3),x,0.15,z,0,0,0,w*0.42,0.05,d*0.38)},
-pasta(x,z,w,d,s){const sauce=/크림|투움바|그라탕|까르보/.test(s)?0xF2E2B8:/로제/.test(s)?0xF09A6A:/잡채/.test(s)?0x6B4A2E:0xC8441E;
-if(/피자|또띠아|퀘사디아/.test(s)){for(let i=0;i<3;i++)add(new THREE.CylinderGeometry(0.7,0.7,0.1,3,1,false,0,1),M(0xE8B45A,0.7),x+(i-1)*0.3,0.22+i*0.05,z,0,i,0);for(let i=0;i<10;i++)add(new THREE.CylinderGeometry(0.06,0.06,0.03,10),M(i%2?0xC8361F:0x4C9A3A),x+rnd(-w/3,w/3),0.36,z+rnd(-d/4,d/4));return}
-if(/그라탕|오븐/.test(s)){add(new THREE.BoxGeometry(w*0.8,0.3,d*0.7),M(0xF0D07A,0.7),x,0.28,z);for(let i=0;i<10;i++)add(sph,M(0xC9852E,0.7),x+rnd(-w/3,w/3),0.44,z+rnd(-d/3,d/3),0,0,0,0.12,0.03,0.12);return}
-add(sph,M(sauce,0.4),x,0.15,z,0,0,0,w*0.42,0.05,d*0.38);const nc=/잡채/.test(s)?0x8A6A50:0xF1C873;
-if(/푸실리/.test(s)){const tk=new THREE.TorusKnotGeometry(0.1,0.04,40,6,2,5);for(let i=0;i<10;i++)add(tk,M(nc,0.5),x+rnd(-w/3,w/3),0.3,z+rnd(-d/3,d/3),rnd(0,3),rnd(0,3),0)}
-else for(let i=0;i<12;i++)add(new THREE.TorusGeometry(rnd(0.2,0.45),0.035,6,24,rnd(2,4)),M(nc,0.5),x+rnd(-w/4,w/4),0.24+rnd(0,0.1),z+rnd(-d/4,d/4),Math.PI/2+rnd(-0.2,0.2),0,rnd(0,6));
-if(/미트볼/.test(s))for(let i=0;i<5;i++)add(sph,M(0x6E3A1E,0.7),x+rnd(-w/3,w/3),0.36,z+rnd(-d/3,d/3),0,0,0,0.22,0.2,0.22);
-for(let i=0;i<8;i++)box(0.12,0.12,0.12,M(i%2?0xD9442B:0x4C9A3A),x+rnd(-w/3,w/3),0.3,z+rnd(-d/3,d/3))},
-galbi(x,z,w,d,s){const c=/간장|장조림|장육|안동|함박|스테이크/.test(s)?0x5A2E14:/매운|매콤|고추장|마라|LA/.test(s)?0x9A2A14:0x7A3216;
-add(sph,M(c,0.3),x,0.15,z,0,0,0,w*0.42,0.05,d*0.38);
-if(/함박|스테이크|떡갈비/.test(s)){for(let i=0;i<3;i++)add(sph,M(0x5E3018,0.7),x+(i-1)*w*0.28,0.3,z,0,0,0,0.38,0.14,0.32);return}
-for(let i=0;i<7;i++){const px=x+rnd(-w/3,w/3),pz=z+rnd(-d/3,d/3);add(new THREE.BoxGeometry(0.4,0.25,0.3),M(0x7A3216,0.5),px,0.3,pz,rnd(-0.2,0.2),rnd(0,3),0);if(/갈비|등뼈/.test(s))add(new THREE.CylinderGeometry(0.05,0.05,0.42,8),M(0xF1E6D2),px,0.38,pz,0,rnd(0,3),Math.PI/2)}
-if(/메추리알/.test(s))for(let i=0;i<5;i++)add(sph,M(0xC28A4E,0.4),x+rnd(-w/3,w/3),0.4,z+rnd(-d/3,d/3),0,0,0,0.16,0.13,0.13);
-if(/감자|찜닭|조림/.test(s))for(let i=0;i<5;i++)box(0.25,0.22,0.25,M(0xE7C26A,0.6),x+rnd(-w/3,w/3),0.3,z+rnd(-d/3,d/3))},
-bulgogi(x,z,w,d,s){const c=/제육|고추장|불닭|마라|매운|매콤|김치/.test(s)?0xB2381A:/소시지|비엔나/.test(s)?0xC0603A:0x6B341A;
-if(/소시지|비엔나/.test(s)){for(let i=0;i<10;i++)add(new THREE.CapsuleGeometry?new THREE.CylinderGeometry(0.1,0.1,0.4,10):new THREE.CylinderGeometry(0.1,0.1,0.4,10),M(0xB8502E,0.4),x+rnd(-w/3,w/3),0.25,z+rnd(-d/3,d/3),Math.PI/2,0,rnd(0,3))}
-else for(let i=0;i<14;i++)add(sph,M(i%2?c:0x7D4022,0.5),x+rnd(-w/3,w/3),0.2+rnd(0,0.15),z+rnd(-d/3,d/3),rnd(-0.3,0.3),rnd(0,3),0,0.32,0.04,0.2);
-for(let i=0;i<8;i++)add(new THREE.TorusGeometry(0.15,0.025,6,16,3),M(0xE8D9A8),x+rnd(-w/3,w/3),0.35,z+rnd(-d/3,d/3),Math.PI/2,0,rnd(0,6));
-for(let i=0;i<8;i++)add(new THREE.CylinderGeometry(0.04,0.04,0.03,8),M(0x4C9A3A),x+rnd(-w/3,w/3),0.4,z+rnd(-d/3,d/3))},
-greens(x,z,w,d){for(let i=0;i<60;i++)add(new THREE.BoxGeometry(0.5,0.04,0.04),M(i%5?0xE4573A:0xF4E9DD),x+rnd(-w/3,w/3),0.18+rnd(0,0.22),z+rnd(-d/3,d/3),0,rnd(0,3.14),rnd(-0.3,0.3))},
-greens2(x,z,w,d,s){const sal=/샐러드|쌈/.test(s),c1=/도라지|숙주|콩나물|오이지|무$/.test(s)?0xF0E8C8:/고사리|취나물|곤드레|된장/.test(s)?0x6B5A2E:0x6FA83A;
-if(sal){for(let i=0;i<12;i++)add(sph,M(i%2?0x8CC85A:0xB5DC7C,0.6),x+rnd(-w/3,w/3),0.25+rnd(0,0.15),z+rnd(-d/3,d/3),rnd(-0.6,0.6),rnd(0,3),rnd(-0.4,0.4),0.35,0.05,0.25);
-if(/블루베리/.test(s))for(let i=0;i<10;i++)add(sph,M(0x3A3F8F,0.3),x+rnd(-w/3,w/3),0.46,z+rnd(-d/3,d/3),0,0,0,0.09,0.09,0.09);
-if(/요거트|마요|머스타드|드레싱/.test(s))for(let i=0;i<5;i++)add(sph,M(0xF8F4EE,0.3),x+rnd(-w/3.5,w/3.5),0.42,z+rnd(-d/4,d/4),0,rnd(0,3),0,0.25,0.04,0.08);return}
-for(let i=0;i<40;i++)add(new THREE.CylinderGeometry(0.03,0.03,rnd(0.3,0.6),5),M(i%4?c1:0x4C8A2A,0.6),x+rnd(-w/3,w/3),0.22+rnd(0,0.15),z+rnd(-d/3,d/3),Math.PI/2+rnd(-0.3,0.3),0,rnd(0,3));
-for(let i=0;i<14;i++)add(sph,M(0xF5EFE0),x+rnd(-w/3,w/3),0.38,z+rnd(-d/3,d/3),0,0,0,0.025,0.02,0.02)},
-sauce(x,z,w,d,s){add(new THREE.CylinderGeometry(0.35,0.28,0.25,24),steel,x,0.25,z);add(new THREE.CircleGeometry(0.32,24),M(/피클/.test(s)?0xD8E07A:/김/.test(s)?0x1E2A1A:0x6B2E14,0.3),x,0.36,z,-Math.PI/2)},
-blob(x,z,w,d,s){const c=hashColor(s);for(let i=0;i<10;i++)add(sph,M(c,0.6),x+rnd(-w/3,w/3),0.28+rnd(0,0.1),z+rnd(-d/3,d/3),0,rnd(0,3),0,0.24,0.14,0.2)}
-};
-
-let labels=[],showLbl=true,group=null,dist=14,cur=null,meal='L';
-function addLabel(t,x,y,z){const d=document.createElement('div');d.className='lbl';d.textContent=short(t);d.style.display=showLbl?'':'none';lbBox.appendChild(d);labels.push({d,v:new THREE.Vector3(x,y,z)})}
-function build(items){if(group){root.remove(group);group.traverse(o=>o.geometry&&o.geometry.dispose())}lbBox.innerHTML='';labels=[];G=new THREE.Group();seed=7;
-let rice=null,soup=null;const sides=[];
-items.forEach(s=>{const k=kind(s);if(k==='rice'&&!rice)rice=s;else if(k==='soup'&&!soup)soup=s;else sides.push([s,k==='rice'||k==='soup'?'blob':k])});
-const n=Math.max(sides.length,1),cols=Math.max(2,Math.ceil(n/2)),W=Math.max(8.4,cols*2.2+0.6),D=8.2;
-box(W,0.2,D,steel,0,0,0);
-box(W,0.42,0.12,steel,0,0.3,-D/2);box(W,0.42,0.12,steel,0,0.3,D/2);box(0.12,0.42,D,steel,-W/2,0.3,0);box(0.12,0.42,D,steel,W/2,0.3,0);
-const cw=(W-0.4)/cols,rowD=1.85;
-box(W-0.2,0.36,0.08,steel,0,0.27,-D/2+0.2+rowD*2);box(W-0.2,0.36,0.08,steel,0,0.27,-D/2+0.2+rowD);
-for(let r=0;r<2;r++)for(let c=0;c<cols-1;c++)box(0.08,0.36,rowD,steel,-W/2+0.2+cw*(c+1),0.27,-D/2+0.2+rowD*(r+0.5));
-sides.forEach((s,i)=>{const r=Math.floor(i/cols),c=i%cols,x=-W/2+0.2+cw*(c+0.5),z=-D/2+0.2+rowD*(r+0.5);F[s[1]](x,z,cw-0.3,rowD-0.3,s[0]);addLabel(s[0],x,0.95,z)});
-if(rice){F.rice(-W/4,2.05,0,0,rice);addLabel(rice,-W/4,1.15,2.05)}
-if(soup){F.soup(W/4,2.05,0,0,soup);addLabel(soup,W/4,1.15,2.05)}
-group=G;root.add(G);dist=Math.max(14,W*1.4)}
-
-const $=id=>document.getElementById(id);
-const dateEl=$('date'),bL=$('bL'),bD=$('bD');
-function render(){const day=DATA[cur]||{};
-$('sub').textContent='여양고등학교 · '+fmt(cur);dateEl.value=toInput(cur);
-bL.disabled=!day.L;bD.disabled=!day.D;
-if(!day[meal]&&day.L)meal='L';else if(!day[meal]&&day.D)meal='D';
-bL.classList.toggle('on',meal==='L');bD.classList.toggle('on',meal==='D');
-const nx=null;
-const m=day[meal];
-if(m){emptyEl.style.display='none';cv.style.visibility='';kcalEl.textContent=m.kcal?m.kcal+' kcal':'';build(m.items)}
-else{cv.style.visibility='hidden';lbBox.innerHTML='';labels=[];kcalEl.textContent='';emptyEl.style.display='grid';
-emptyEl.innerHTML=`<div>이날은 급식이 없어요<small>주말, 공휴일, 방학이거나 아직 올라오지 않은 날일 수 있어요. 이전·다음 버튼으로 넘겨 보세요.${nx?'<br>다음 급식일은 '+esc(fmt(nx))+'입니다.':''}</small></div>`}
-$('menus').innerHTML=['L','D'].map(k=>{const mm=day[k],nm=k==='L'?'점심':'저녁';
-if(!mm)return `<section class="m"><h2>${nm}</h2><p>급식 정보가 없어요.</p></section>`;
-return `<section class="m"><h2>${nm}<span>${esc(mm.kcal)} kcal</span></h2><ul>${mm.items.map(s=>`<li>${esc(s)}${SEA.test(s)?'<b>해산물</b>':''}</li>`).join('')}</ul></section>`}).join('');
-try{localStorage.setItem('meal3d',JSON.stringify({meal}))}catch(e){}
-window.claude?.hot?.snapshot?.(()=>({cur,meal}))}
-let tok=0;async function go(k){cur=k;const my=++tok;$('sub').textContent='여양고등학교 · '+fmt(k)+' · 불러오는 중';dateEl.value=toInput(k);
-try{await fetchDay(k)}catch(e){if(my!==tok)return;$('sub').textContent='여양고등학교 · '+fmt(k);cv.style.visibility='hidden';lbBox.innerHTML='';labels=[];kcalEl.textContent='';emptyEl.style.display='grid';emptyEl.innerHTML='<div>나이스에 연결하지 못했어요<small>잠시 뒤 다시 시도해 주세요.</small></div>';return}
-if(my===tok)render()}
-$('prev').onclick=()=>go(shift(cur,-1));
-$('next').onclick=()=>go(shift(cur,1));
-$('today').onclick=()=>go(localISO(new Date()));
-dateEl.onchange=()=>{if(dateEl.value)go(fromInput(dateEl.value))};
-bL.onclick=()=>{meal='L';render()};bD.onclick=()=>{meal='D';render()};
-$('bT').onclick=()=>{showLbl=!showLbl;$('bT').textContent=showLbl?'이름표 숨기기':'이름표 보이기';labels.forEach(l=>l.d.style.display=showLbl?'':'none')};
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
-
-let rotY=-0.35,rotX=0.8,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches,zoom=1;const pts=new Map();let pinch=0;
-wrap.addEventListener('pointerdown',e=>{auto=false;pts.set(e.pointerId,[e.clientX,e.clientY]);wrap.setPointerCapture(e.pointerId);wrap.style.cursor='grabbing'});
-wrap.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
-if(pts.size===1){rotY+=(e.clientX-p[0])*0.008;rotX=Math.min(1.4,Math.max(0.2,rotX+(e.clientY-p[1])*0.006))}
-pts.set(e.pointerId,[e.clientX,e.clientY]);
-if(pts.size===2){const [a,b]=[...pts.values()];const dd=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=Math.min(1.6,Math.max(0.45,zoom*pinch/dd));pinch=dd}});
-const up=e=>{pts.delete(e.pointerId);pinch=0;if(!pts.size)wrap.style.cursor='grab'};
-wrap.addEventListener('pointerup',up);wrap.addEventListener('pointercancel',up);
-wrap.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(1.6,Math.max(0.45,zoom*(e.deltaY>0?1.08:0.93)))},{passive:false});
-function size(){const w=wrap.clientWidth,h=wrap.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
-const ro=new ResizeObserver(size);ro.observe(wrap);
-const tmp=new THREE.Vector3();
-function loop(){if(auto)rotY+=0.0018;const d=dist*zoom*(C.aspect<0.9?1.5:1);
-C.position.set(Math.sin(rotY)*Math.cos(rotX)*d,Math.sin(rotX)*d,Math.cos(rotY)*Math.cos(rotX)*d);C.lookAt(0,0,0);
-R.render(S,C);const w=wrap.clientWidth,h=wrap.clientHeight;
-labels.forEach(l=>{tmp.copy(l.v).project(C);l.d.style.left=((tmp.x+1)/2*w)+'px';l.d.style.top=((1-tmp.y)/2*h)+'px'});
-requestAnimationFrame(loop)}
-function start(s){const t=localISO(new Date());cur=(s&&s.cur)||t;
-if(s&&s.meal)meal=s.meal;else{try{meal=JSON.parse(localStorage.getItem('meal3d')||'{}').meal||'L'}catch(e){}}
-size();go(cur);loop()}
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-}
-</script>
+<div class="txt">
+<h3>여양고 급식 3D</h3>
+<p>날짜를 고르면 나이스에서 그날 점심·저녁 메뉴를 불러와 3D 식판으로 보여 줍니다. 식판은 돌리고 확대해 볼 수 있습니다.</p>
+<div class="tags"><span>Three.js</span><span>나이스 API</span><span>HTML·CSS·JS</span></div>
+<span class="go">열어 보기 →</span>
+</div>
+</a>
+</div>
+</div></main>
+<footer><div class="in">© 2026 zzzghyb</div></footer>
 </body>
 </html>
