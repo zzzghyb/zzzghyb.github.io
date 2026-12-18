@@ -81,7 +81,7 @@ const FX={
  end:['gold',()=>`<div class="a zoom" style="left:0;right:0;top:10%;text-align:center;line-height:1.2;font:400 clamp(30px,7vw,56px) 'Black Han Sans';color:#2b1a12">THE END</div>`+'<div class="gr"></div>'+A(HERO('win'),'left:41%;bottom:14%;width:18%','bob')],
 };
 let chosen=false;
-function scene(lines,title,done){sq=lines.slice();sdone=done||null;stitle=title||'';$('story').classList.add('on');adv()}
+function scene(lines,title,done){setTimeout(syncMusic,0);sq=lines.slice();sdone=done||null;stitle=title||'';$('story').classList.add('on');adv()}
 let auto=false,at=null;try{auto=localStorage.getItem('lazyrpgAuto')==='1'}catch(e){}
 function autoUI(){const b=$('sauto');b.classList.toggle('on',auto);b.setAttribute('aria-pressed',auto);b.textContent=auto?'오토 ON':'오토'}
 let tts=null,voiceOn=true,spP=null,tok=0;try{voiceOn=localStorage.getItem('lazyrpgVoice')!=='0'}catch(e){}
@@ -102,7 +102,7 @@ function type(t){clearInterval(tw);clearTimeout(at);full=t;const el=$('stxt');$(
 function adv(){
  clearTimeout(at);at=null;
  if(tw){clearInterval(tw);tw=null;$('stxt').textContent=full;schedule();return}
- if(!sq.length){hush();tok++;$('story').classList.remove('on');const f=sdone;sdone=null;f&&f();return}
+ if(!sq.length){hush();tok++;$('story').classList.remove('on');const f=sdone;sdone=null;f&&f();setTimeout(syncMusic,0);return}
  const[a,b,fx]=sq.shift(),F=FX[fx]||FX.end,st=$('stage');
  st.className=F[0];st.innerHTML=(stitle?`<div id="stitle">${esc(stitle)}</div>`:'')+F[1]();stitle='';
  if(fx==='curse'||fx==='bossdie'){st.classList.add('flash')}
@@ -179,25 +179,33 @@ const WNAME={1:'나무 막대기',2:'철검',3:'황금검',4:'전설의 검'};
 const atkMul=()=>(1+S.lv*.06)*(1+(S.up?.atk||0)*.15);
 let ac=null,sfxOn=true;try{sfxOn=localStorage.getItem('lazyrpgSfx')!=='0'}catch(e){}
 function tone(f,t0,d,type='triangle',v=.18,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+d+.05)}
-const BGM={on:false,g:null,tm:null,next:0,step:0};
-const MEL=[76,0,79,0,84,83,81,79, 81,0,76,0,72,74,76,0, 77,0,81,0,84,0,81,77, 79,0,74,0,71,74,79,0, 76,79,84,79,76,0,72,0, 81,79,76,74,72,0,69,0, 77,76,74,72,77,0,81,0, 79,0,83,0,86,0,0,0];
-const ROOT=[48,45,41,43,48,45,41,43];
+const BGM={on:false,g:null,tm:null,next:0,step:0,cur:''};
+const TRACKS={
+ title:{e:.25,lead:'square',lv:.05,mel:[76,0,79,0,84,83,81,79, 81,0,76,0,72,74,76,0, 77,0,81,0,84,0,81,77, 79,0,74,0,71,74,79,0, 76,79,84,79,76,0,72,0, 81,79,76,74,72,0,69,0, 77,76,74,72,77,0,81,0, 79,0,83,0,86,0,0,0],root:[48,45,41,43,48,45,41,43],drum:'soft'},
+ battle:{e:.165,lead:'square',lv:.045,mel:[69,72,76,72,81,76,72,76, 69,72,76,79,77,76,74,72, 65,69,72,69,77,72,69,72, 67,71,74,71,79,74,71,74, 81,0,79,0,76,0,72,74, 76,0,72,0,69,71,72,74, 77,76,74,72,74,76,77,79, 80,0,76,0,71,0,68,71],root:[45,45,41,43,45,45,41,40],drum:'drive'},
+ boss:{e:.19,lead:'sawtooth',lv:.035,mel:[62,0,65,0,69,0,74,72, 70,69,67,65,64,65,67,69, 70,0,74,0,77,0,74,70, 72,0,76,0,79,0,76,72, 74,74,0,74,77,76,74,72, 70,69,67,65,62,0,65,67, 70,72,74,77,74,72,70,67, 69,0,73,0,76,0,73,69],root:[38,38,34,36,38,38,34,33],drum:'heavy'},
+};
 const hz=n=>440*2**((n-69)/12);
 function bnote(f,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(BGM.g);o.start(t);o.stop(t+d+.05)}
 function bhat(t,v){if(!nz)noise(t,.001,.0001,1000,1000);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nz;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(f).connect(g).connect(BGM.g);s.start(t);s.stop(t+.06)}
-function bgmTick(){const e=.25;while(BGM.next<ac.currentTime+.3){const i=BGM.step%64,t=BGM.next,bar=Math.floor(i/8),k=i%8;
-  if(MEL[i])bnote(hz(MEL[i]),t,e*1.6,'square',.05);
-  bnote(hz(ROOT[bar]+(k%2?12:0)),t,e*.9,'triangle',.16);
-  if(k%4===0)bnote(110,t,.12,'sine',.25);
-  if(k%2)bhat(t,.05);
+function bsnare(t,v){if(!nz)noise(t,.001,.0001,1000,1000);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nz;f.type='bandpass';f.frequency.value=1800;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);s.connect(f).connect(g).connect(BGM.g);s.start(t);s.stop(t+.15)}
+function bkick(t,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g).connect(BGM.g);o.start(t);o.stop(t+.16)}
+function bgmTick(){const T=TRACKS[BGM.cur];if(!T)return;const e=T.e;while(BGM.next<ac.currentTime+.3){const i=BGM.step%64,t=BGM.next,bar=Math.floor(i/8),k=i%8;
+  if(T.mel[i])bnote(hz(T.mel[i]),t,e*1.6,T.lead,T.lv);
+  bnote(hz(T.root[bar]+(k%2?12:0)),t,e*.9,T.drum==='heavy'?'sawtooth':'triangle',T.drum==='heavy'?.07:.16);
+  if(T.drum==='soft'){if(k%4===0)bkick(t,.25);if(k%2)bhat(t,.05)}
+  else if(T.drum==='drive'){if(k%2===0)bkick(t,.3);if(k===2||k===6)bsnare(t,.18);bhat(t,k%2?.06:.03)}
+  else{if(k===0||k===3||k===4)bkick(t,.4);if(k===2||k===6)bsnare(t,.22);if(k%2)bhat(t,.04)}
   BGM.next+=e;BGM.step++}}
-function startBgm(){if(BGM.on||!sfxOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();
- BGM.g=ac.createGain();BGM.g.gain.setValueAtTime(0,ac.currentTime);BGM.g.gain.linearRampToValueAtTime(.55,ac.currentTime+1);BGM.g.connect(ac.destination);
+function startBgm(name='title'){if(!sfxOn)return;if(BGM.on&&BGM.cur===name)return;if(BGM.on)stopBgm(.5);BGM.cur=name;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();
+ BGM.g=ac.createGain();BGM.g.gain.setValueAtTime(0,ac.currentTime);BGM.g.gain.linearRampToValueAtTime(name==='title'?.55:.45,ac.currentTime+.8);BGM.g.connect(ac.destination);
  BGM.on=true;BGM.step=0;BGM.next=ac.currentTime+.1;bgmTick();BGM.tm=setInterval(bgmTick,100)}catch(e){}}
-function stopBgm(){if(!BGM.on)return;BGM.on=false;clearInterval(BGM.tm);try{const g=BGM.g;g.gain.cancelScheduledValues(ac.currentTime);g.gain.setValueAtTime(g.gain.value,ac.currentTime);g.gain.linearRampToValueAtTime(0,ac.currentTime+1.2);setTimeout(()=>g.disconnect(),1400)}catch(e){}}
+function syncMusic(){if(!sfxOn||wantBgm)return;try{if(!ac||ac.state!=='running')return}catch(e){return}const m=S&&cur();if($('story').classList.contains('on')||!m){stopBgm(.8);return}startBgm(m.mid||m.boss?'boss':'battle')}
+function stopBgm(f=1.2){if(!BGM.on)return;BGM.on=false;BGM.cur='';clearInterval(BGM.tm);try{const g=BGM.g;g.gain.cancelScheduledValues(ac.currentTime);g.gain.setValueAtTime(g.gain.value,ac.currentTime);g.gain.linearRampToValueAtTime(0,ac.currentTime+f);setTimeout(()=>g.disconnect(),f*1000+200)}catch(e){}}
 let wantBgm=false;
-addEventListener('pointerdown',()=>{if(wantBgm)startBgm()},true);addEventListener('keydown',()=>{if(wantBgm)startBgm()},true);
-function intro(lines,done){wantBgm=true;scene(lines,'',()=>{wantBgm=false;stopBgm();done&&done()});try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='running')startBgm()}catch(e){}}
+const gest=()=>{if(wantBgm)startBgm('title');else{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume().then(syncMusic)}catch(e){}}};
+addEventListener('pointerdown',gest,true);addEventListener('keydown',gest,true);
+function intro(lines,done){wantBgm=true;scene(lines,'',()=>{wantBgm=false;stopBgm();done&&done()});try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='running')startBgm('title')}catch(e){}}
 function sfx(k){if(!sfxOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();const t=ac.currentTime;
  if(k==='up'){tone(220,t,.25,'sawtooth',.06,880);[523,659,784,1047].forEach((f,i)=>tone(f,t+.08+i*.07,.35));[1568,2093,2637].forEach((f,i)=>tone(f,t+.4+i*.05,.25,'sine',.08))}
  if(k==='tier'){[523,659,784].forEach((f,i)=>tone(f,t+i*.1,.3,'square',.07));tone(1047,t+.32,.9,'triangle',.2);tone(1319,t+.32,.9,'sine',.1);[2093,2637,3136,2637].forEach((f,i)=>tone(f,t+.5+i*.06,.2,'sine',.06))}
@@ -248,7 +256,7 @@ function render(){
  $('ends').innerHTML=Object.entries(ENDS).map(([k,v])=>got.includes(k)?`<span class="got">${v.name}</span>`:`<span>??? · ${v.hint}</span>`).join('');
  $('list').innerHTML=S.mons.map((x,k)=>`<div class="${x.done?'done':k===S.i?'now':''}"><span>${esc(x.n)}</span><span>${x.done?'처치!':'HP '+x.cur}</span></div>`).join('');
  $('msg').textContent=S.log;drawBag();
- applyFaces();save();
+ applyFaces();save();setTimeout(syncMusic,0);
 }
 const need=()=>40+S.lv*20;
 function pop(el,txt){const r=el.getBoundingClientRect(),sr=$('screen').getBoundingClientRect(),d=document.createElement('div');d.className='dmg';d.textContent=txt;d.style.left=(r.left-sr.left+r.width/2-20)+'px';d.style.top=(r.top-sr.top+20)+'px';$('screen').append(d);setTimeout(()=>d.remove(),900)}
@@ -395,7 +403,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('help').classList.contains
 function toggleVoice(){voiceOn=!voiceOn;try{localStorage.setItem('lazyrpgVoice',voiceOn?'1':'0')}catch(e){}if(!voiceOn)hush();vUI();if($('story').classList.contains('on')&&!tw)schedule()}
 $('tvoice').onclick=toggleVoice;
 function sfxUI(){const b=$('sfxb');b.classList.toggle('off',!sfxOn);b.textContent=sfxOn?'소리 ON':'소리 OFF';b.setAttribute('aria-pressed',sfxOn)}
-$('sfxb').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('lazyrpgSfx',sfxOn?'1':'0')}catch(e){}sfxUI();if(sfxOn){sfx('up');if(wantBgm)startBgm()}else stopBgm()};sfxUI();
+$('sfxb').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('lazyrpgSfx',sfxOn?'1':'0')}catch(e){}sfxUI();if(sfxOn){sfx('up');if(wantBgm)startBgm('title');else setTimeout(syncMusic,50)}else stopBgm()};sfxUI();
 (async()=>{try{tts=await window.claude?.use?.('tts')}catch(e){tts=null}vUI();
  if(tts){try{tts.onState(({state})=>document.querySelectorAll('#svoice,#tvoice').forEach(b=>b.classList.toggle('talk',state==='speaking')))}catch(e){}}})();
 autoUI();
