@@ -73,7 +73,8 @@ h1{font:400 clamp(30px,6vw,46px)/1.05 "Black Han Sans",sans-serif;margin:0;lette
 #mer .bye{margin-top:8px;width:100%;font:inherit;border:3px solid #2b1a12;border-radius:10px;min-height:40px;background:var(--acc);color:#2b1a12;cursor:pointer}
 @media(max-width:560px){#mer .who{display:none}#mer .say2{font-size:13px}}
 .bagp{margin-top:14px}
-.bag{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.bag{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+@media(max-width:620px){.bag{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .bag .empty{border:3px dashed #2b1a1233;border-radius:10px;min-height:64px}
 .bag button{min-height:64px}
 #itip{font-size:13px;opacity:.8;margin:8px 0 0;min-height:1.3em}
@@ -206,22 +207,65 @@ h1{font:400 clamp(30px,6vw,46px)/1.05 "Black Han Sans",sans-serif;margin:0;lette
 <div class="sbtns"><button type="button" id="sskip">건너뛰기</button><span class="sr"><button type="button" id="sauto" aria-pressed="false">오토</button><button type="button" id="snext">다음 ▶</button></span></div>
 </div>
 </div>
+<div class="deck">
+<div id="msg" class="log" aria-live="polite"></div>
+<div class="tabs" role="tablist">
+<button type="button" role="tab" data-t="act" class="on" aria-selected="true">행동 <kbd>A</kbd></button>
+<button type="button" role="tab" data-t="bag" aria-selected="false">배낭 <span id="bagn" class="cnt">0/8</span> <kbd>B</kbd></button>
+<button type="button" role="tab" data-t="up" aria-selected="false">강화 <span id="upn" class="dot" hidden>!</span> <kbd>U</kbd></button>
+</div>
+<div class="tp" id="tp-act">
+<div class="acts">
+<button id="a1" type="button"><kbd>1</kbd>그냥 한다<small>기본 공격</small></button>
+<button id="a2" type="button"><kbd>2</kbd>5분만 집중<small id="chg">필살기 · 충전 0/3</small></button>
+<button id="a5" type="button"><kbd>3</kbd>버티기<small>피해 크게 감소</small></button>
+<button id="a3" type="button"><kbd>4</kbd>간식 먹기<small id="snk">의욕 회복 · 3개 남음</small></button>
+<button id="a4" type="button"><kbd>5</kbd>내일 하기<small>미루기 (세져서 돌아옴)</small></button>
+<button id="a6" type="button"><kbd>?</kbd>도움말<small>턴 안 씀</small></button>
+</div>
+</div>
+<div class="tp" id="tp-bag" hidden>
+<div class="bag" id="bag"></div>
+<p id="itip">아이템을 누르면 바로 씁니다. (한 턴 소모)</p>
+</div>
+<div class="tp" id="tp-up" hidden>
+<p class="sh">가진 코인 <b id="coin2" style="font-weight:400;color:var(--shell)"></b> · 강화는 턴을 쓰지 않아요.</p>
+<div class="ups" id="ups"></div>
+</div>
+</div>
 </div>
 </div>
 
 <style>
-.ui{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;margin-top:16px}
-@media(max-width:640px){.ui{grid-template-columns:minmax(0,1fr)}}
+.ui{margin-top:16px}
+.deck{margin-top:12px;background:#2b1a12;border-radius:16px;padding:10px}
+.log{background:var(--panel);border-radius:10px;padding:8px 12px;font-size:15px;white-space:pre-wrap;height:5.6em;overflow-y:auto;line-height:1.4}
+.tabs{display:flex;gap:6px;margin:10px 0 8px}
+.tabs button{flex:1;font:inherit;font-size:16px;min-height:44px;border:0;border-radius:10px;background:#ffffff22;color:#fff;cursor:pointer;position:relative}
+.tabs button.on{background:var(--acc);color:#2b1a12}
+.tabs .cnt{font-size:13px;opacity:.8}
+.tabs .dot{position:absolute;top:-6px;right:-4px;background:#ff4d4d;color:#fff;border:2px solid #2b1a12;border-radius:99px;width:22px;height:22px;font-size:13px;display:grid;place-items:center;animation:pulse3 1s infinite alternate}
+@keyframes pulse3{to{transform:scale(1.15)}}
+.tabs .dot[hidden]{display:none}
+@media(max-width:480px){.screen{aspect-ratio:4/3;min-height:0}.unit{width:44%;bottom:12%}.unit svg{width:min(105px,78%)}#msvg svg{width:min(105px,78%)}#hero{left:2%}#mon{right:2%}.tag{font-size:12px;padding:3px 6px}#turn{top:auto;bottom:10px;left:auto;right:10px;transform:none;font-size:13px}#place{display:none}#helpq{display:none}#turn.mt{animation:none}}
+kbd{font:12px Jua,sans-serif;background:#0003;border-radius:4px;padding:0 4px;margin-right:4px;opacity:.75}
+.tabs kbd{background:#0002}
+@media(hover:none){kbd{display:none}}
+.tp{background:var(--panel);border-radius:12px;padding:10px}
+.tp .sh{margin:0 0 8px}
+#itip{margin:8px 0 0}
+
 .panel{background:var(--panel);border:4px solid #2b1a12;border-radius:16px;padding:14px}
 #msg{min-height:96px;font-size:17px;white-space:pre-wrap}
-.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:420px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .acts button,.add button{font:inherit;font-size:16px;border:4px solid #2b1a12;border-radius:12px;padding:10px 8px;min-height:56px;cursor:pointer;background:var(--acc);color:#2b1a12;box-shadow:0 4px 0 #2b1a12;line-height:1.2}
 .acts button small{display:block;font-size:13px;opacity:.75}
 .acts button:active{transform:translateY(3px);box-shadow:0 1px 0 #2b1a12}
 .acts button:disabled{opacity:.45;cursor:default}
 #a2{background:#ff7a59}#a3{background:#7fd6a0}#a4{background:#c9d6e3}#a5{background:#8cc8ff}#a6{background:#fff}
 .shop{margin-top:14px}.sh{margin:0 0 10px;font-size:14px;opacity:.75}
-.ups{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.ups{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .ups button{font:inherit;text-align:start;border:3px solid #2b1a12;border-radius:12px;padding:8px 10px;min-height:56px;cursor:pointer;background:var(--bg);color:var(--ink);line-height:1.25}
 .ups button b{display:block;font-weight:400;font-size:16px}.ups button small{font-size:13px;opacity:.8}
 .ups button:not(:disabled):hover{border-color:var(--shell)}.ups button:disabled{opacity:.45;cursor:default}
@@ -241,27 +285,6 @@ h2{font:400 20px "Black Han Sans";margin:0 0 8px}
 </style>
 <div class="wrap" style="padding-top:0">
 <div class="ui">
-<div>
-<div class="panel" id="msg" aria-live="polite"></div>
-<div class="acts" style="margin-top:12px">
-<button id="a1" type="button">그냥 한다<small>기본 공격</small></button>
-<button id="a2" type="button">5분만 집중<small id="chg">필살기 · 충전 0/3</small></button>
-<button id="a5" type="button">버티기<small>방어 · 피해 감소</small></button>
-<button id="a3" type="button">간식 먹기<small id="snk">의욕 회복 · 3개 남음</small></button>
-<button id="a4" type="button">내일 하기<small>도망 (돌아옴)</small></button>
-<button id="a6" type="button">? 도움말<small>턴 안 씀</small></button>
-</div>
-<div class="panel bagp">
-<h2>배낭 <span id="bagn">0/8</span></h2>
-<div class="bag" id="bag"></div>
-<p id="itip">아이템을 누르면 사용합니다. (한 턴 소모)</p>
-</div>
-<div class="panel shop">
-<h2 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">강화 상점 <span id="coin2" style="margin-right:auto"></span></h2>
-<p class="sh">몬스터를 처치하면 코인을 얻습니다. 언제든 강화할 수 있어요.</p>
-<div class="ups" id="ups"></div>
-</div>
-</div>
 <div class="panel">
 <h2>오늘의 귀찮음 목록</h2>
 <div class="list" id="list"></div>
@@ -308,8 +331,9 @@ h2{font:400 20px "Black Han Sans";margin:0 0 8px}
 <h3>알아 두면 좋은 것</h3>
 <ul class="tips">
 <li>내가 행동하면 몬스터가 반격한다. <em>강공격 준비 중!</em>이 뜨면 다음 턴에 <em>버티기</em>를 누르자.</li>
-<li>몬스터를 잡으면 <em>코인</em>을 얻는다. 아래 <em>강화 상점</em>에서 무기, 체력, 갑옷을 강화하자.</li>
+<li>몬스터를 잡으면 <em>코인</em>을 얻는다. <em>강화</em> 탭에서 무기, 체력, 갑옷을 강화하자. 강화는 턴을 쓰지 않는다.</li>
 <li>가끔 <em>떠돌이 상인 냥이</em>가 나타나 아이템을 판다.</li>
+<li>키보드: <em>1~5</em> 행동, <em>B</em> 배낭, <em>U</em> 강화, <em>A</em> 행동으로 돌아가기, 스토리는 <em>스페이스</em>로 넘기기.</li>
 <li>의욕이 0이 되어도 침대로 돌아가 다시 도전할 수 있다.</li>
 <li>마왕 앞에서 고르는 선택과 플레이 방식에 따라 <em>엔딩 6가지</em>가 나뉜다.</li>
 </ul>

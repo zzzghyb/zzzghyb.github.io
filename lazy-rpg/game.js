@@ -241,8 +241,8 @@ function render(){
  $('hhp').style.width=Math.max(0,S.hp/S.max*100)+'%';
  $('hxp').style.width=(S.xp/need()*100)+'%';
  $('kills').textContent=`처치한 귀찮음 ${S.kills}`;
- $('coin').textContent=`코인 ${S.gold}`;$('coin2').textContent=`· 코인 ${S.gold}`;
- $('ups').innerHTML=UPS.map(u=>{const l=S.up[u.k]||0,mx=l>=MAXUP,c=u.c(l);return `<button type="button" data-k="${u.k}" ${mx||S.gold<c||lock?'disabled':''}><b>${u.n}<span class="lvp">${[0,1,2,3,4].map(i=>`<i class="${i<l?'f':''}"></i>`).join('')}</span></b><small>${u.d(l)}</small><br><small>${mx?'최대 강화!':`코인 ${c}`}</small></button>`}).join('');
+ $('coin').textContent=`코인 ${S.gold}`;$('upn').hidden=!UPS.some(u=>(S.up[u.k]||0)<MAXUP&&S.gold>=u.c(S.up[u.k]||0));$('coin2').textContent=S.gold;
+ $('ups').innerHTML=UPS.map(u=>{const l=S.up[u.k]||0,mx=l>=MAXUP,c=u.c(l);return `<button type="button" data-k="${u.k}" ${mx||S.gold<c||lock?'disabled':''}><b><kbd>${UPS.indexOf(u)+1}</kbd>${u.n}<span class="lvp">${[0,1,2,3,4].map(i=>`<i class="${i<l?'f':''}"></i>`).join('')}</span></b><small>${u.d(l)}</small><br><small>${mx?'최대 강화!':`코인 ${c}`}</small></button>`}).join('');
  const ua=S.up.atk||0,ud=S.up.def||0;
  const wt=ua>=5?4:ua>=3?3:ua>=1?2:1;if($('wpn').dataset.t!=wt){$('wpn').dataset.t=wt;$('wpn').innerHTML=WPN[wt]}
  $('shd').style.display=ud>=1?'':'none';
@@ -260,7 +260,7 @@ function render(){
  $('endn').textContent=`${got.length}/6`;
  $('ends').innerHTML=Object.entries(ENDS).map(([k,v])=>got.includes(k)?`<span class="got">${v.name}</span>`:`<span>??? · ${v.hint}</span>`).join('');
  $('list').innerHTML=S.mons.map((x,k)=>`<div class="${x.done?'done':k===S.i?'now':''}"><span>${esc(x.n)}</span><span>${x.done?'처치!':'HP '+x.cur}</span></div>`).join('');
- $('msg').textContent=S.log;drawBag();
+ $('msg').textContent=S.log;$('msg').scrollTop=$('msg').scrollHeight;drawBag();
  applyFaces();save();setTimeout(syncMusic,0);
 }
 const need=()=>40+S.lv*20;
@@ -283,9 +283,9 @@ function heal(l,v,nm){setTimeout(()=>tempFace('h','win',900),50);const h=Math.mi
 const busy=()=>lock||$('story').classList.contains('on')||$('mer').classList.contains('on');
 function useItem(i){const k=S.bag[i],it=ITEMS[k];if(!it||busy()||!cur())return;
  if((k==='bar'||k==='drink')&&S.hp>=S.max){$('itip').textContent='의욕이 이미 가득 찼어요.';return}
- turn(l=>{S.bag.splice(i,1);it.use(l);sfx('item')})}
+ turn(l=>{S.bag.splice(i,1);it.use(l);sfx('item')});if(!S.bag.length)setTab('act')}
 function drawBag(){$('bagn').textContent=`${S.bag.length}/${BAGMAX}`;
- let h=S.bag.map((k,i)=>{const it=ITEMS[k];return it?`<button type="button" data-i="${i}" title="${it.n}: ${it.d}" ${busy()||!cur()?'disabled':''}>${it.ic}<small>${it.n}</small></button>`:''}).join('');
+ let h=S.bag.map((k,i)=>{const it=ITEMS[k];return it?`<button type="button" data-i="${i}" title="${it.n}: ${it.d}" ${busy()||!cur()?'disabled':''}>${it.ic}<small><kbd>${i+1}</kbd>${it.n}</small></button>`:''}).join('');
  for(let i=S.bag.length;i<BAGMAX;i++)h+='<span class="empty"></span>';$('bag').innerHTML=h}
 let stock=[];
 const MSAY=['어서오라옹~ 귀찮음 퇴치에 필요한 건 다 있다옹.','오늘의 특가다옹! 놓치면 내일 후회한다옹~','배낭 꽉 찼으면 못 산다옹. 냥냥.'];
@@ -301,7 +301,7 @@ $('bag').addEventListener('pointerover',e=>{const b=e.target.closest('button');i
 function turn(fn){if(busy())return;lock=true;const lines=[];fn(lines);S.log=lines.join('\n');render();
  const m=cur();
  if(m&&m.cur>0&&!S.skipEnemy){
-  setTimeout(()=>{$('turn').textContent=`${m.n}의 턴!`;$('turn').classList.add('mt');S.log+='\n\n— 몬스터의 턴 —';$('msg').textContent=S.log},500);
+  setTimeout(()=>{$('turn').textContent=`${m.n}의 턴!`;$('turn').classList.add('mt');S.log+='\n\n— 몬스터의 턴 —';$('msg').textContent=S.log;$('msg').scrollTop=$('msg').scrollHeight},500);
   setTimeout(()=>{enemy(m);lock=false;S.guard=false;render()},1300)}
  else{S.skipEnemy=false;lock=false;render()}}
 function enemy(m){
@@ -394,6 +394,19 @@ $('addf').addEventListener('submit',e=>{e.preventDefault();const n=$('newmon').v
  const hp=rnd(40,75),mon={n:n+' 몬스터',s:pick(SHAPES),c:pick(COLORS),hp,cur:hp,done:false,atk:[6,12],lines:['"나중에 해도 되잖아" 공격!','귀찮음 오라 발산!','한숨 공격!'],intro:'나도 귀찮음이다! 무시하지 마라!'};
  const b=S.mons.findIndex(x=>x.boss&&!x.done);if(b>=0)S.mons.splice(b,0,mon);else S.mons.push(mon);
  $('newmon').value='';if(S.i<0)next();else next();S.log=`${n} 몬스터가 소환되었다!\n${mon.n}: "${mon.intro}"`;render()});
+let tab='act';
+function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});['act','bag','up'].forEach(k=>$('tp-'+k).hidden=k!==t)}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;
+ if($('help').classList.contains('on')||$('ask').classList.contains('on'))return;
+ const k=e.key.toLowerCase();
+ if($('story').classList.contains('on')){if((k===' '||k==='enter')&&!$('story').classList.contains('choosing')&&!(document.activeElement&&document.activeElement.tagName==='BUTTON')){e.preventDefault();adv()}return}
+ if($('mer').classList.contains('on')){if(k>='1'&&k<='3'){const b=$('wares').children[+k-1];if(b&&!b.disabled)b.click()}if(k==='escape')$('mbye').click();return}
+ if(k==='a')return setTab('act');if(k==='b')return setTab('bag');if(k==='u')return setTab('up');if(k==='?'||k==='h')return showHelp();
+ if(!/^[1-8]$/.test(k))return;const n=+k;
+ if(tab==='act'){const id=['a1','a2','a5','a3','a4'][n-1];if(id&&!$(id).disabled)$(id).click()}
+ else if(tab==='bag'){if(S.bag[n-1])useItem(n-1)}
+ else if(tab==='up'){const u=UPS[n-1];if(u)buy(u.k)}});
 $('ups').addEventListener('click',e=>{const b=e.target.closest('button');if(b)buy(b.dataset.k)});
 const askOn=()=>{if(!$('story').classList.contains('on'))$('ask').classList.add('on')};
 $('restart').onclick=askOn;$('reset').onclick=askOn;
