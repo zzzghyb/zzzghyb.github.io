@@ -17,7 +17,7 @@ const MIDS=[
  {n:'배고픔 하마',s:'goblin',c:'#c58cff',hp:105,atk:[8,13],sp:'steal',spl:'간식 강탈! 간식을 하나 빼앗겼다',lines:['꼬르륵 함성!','"뭐 먹을까" 고민 지옥!'],intro:'그 간식… 나한테 주면 안 잡아먹지~',say:'간식 내놔~'},
 ];
 const BOSS={n:'귀찮음 마왕',s:'boss',c:'#5c5470',boss:true,hp:150,atk:[10,18],lines:['"아 몰라" 파동!','"그냥 누워" 최면술!','"5분만…" 무한 루프!','"내일의 내가 하겠지" 저주!'],intro:'모든 귀찮음은 나에게서 태어난다…'};
-const PRO=[['','옛날 옛적, 이불 왕국에 한 용사가 살았다.','bed'],['','용사의 소원은 단 하나.\n오늘 할 일을 다 끝내고 마음 편히 집에서 쉬는 것.','wish'],['귀찮음 마왕','크하하하! 이 세상의 모든 할 일에 저주를 내리노라!','curse'],['','할 일들이 전부 몬스터로 변해 버렸다!','transform'],['','몬스터를 모두 물리치면 마왕이 모습을 드러낸다고 한다.','march'],['용사','…일단 이불부터 나가야겠다.','wake']];
+const PRO=[['','화면을 누르면 이야기가 시작됩니다.','title'],['','옛날 옛적, 이불 왕국에 한 용사가 살았다.','bed'],['','용사의 소원은 단 하나.\n오늘 할 일을 다 끝내고 마음 편히 집에서 쉬는 것.','wish'],['귀찮음 마왕','크하하하! 이 세상의 모든 할 일에 저주를 내리노라!','curse'],['','할 일들이 전부 몬스터로 변해 버렸다!','transform'],['','몬스터를 모두 물리치면 마왕이 모습을 드러낸다고 한다.','march'],['용사','…일단 이불부터 나가야겠다.','wake']];
 const BOSSIN=[['','땅이 흔들린다… 하늘이 회색으로 물든다.','quake'],['귀찮음 마왕','제법이구나, 용사. 내 부하들을 전부 해치우다니.','boss'],['귀찮음 마왕','하지만 솔직히 말해 봐라.\n너도 그냥… 집에 가서 눕고 싶지 않으냐?','bosstalk'],['용사','…맞아. 그래서 너를 빨리 끝내고 집에 갈 거다!','resolve']];
 const ENDS={
  perfect:{name:'완벽한 하루',hint:'한 번도 미루지 않고, 쓰러지지도 않고 승리'},
@@ -77,6 +77,7 @@ const FX={
  glow:['gold',()=>'<div class="gr"></div>'+A(BOSSV(),'left:30%;bottom:8%;width:40%','die')],
  fairy:['gold',()=>'<div class="gr"></div>'+A(monSVG({s:'ghost',c:'#ffe3f6'}),'left:36%;bottom:26%;width:28%','pop bob')+[14,30,66,84].map((x,i)=>`<i class="spark" style="left:${x}%;bottom:${40+i*6}%;animation-delay:${i*.3}s"></i>`).join('')+A(HERO(),'left:8%;bottom:14%;width:16%','')],
  sunset:['dusk',()=>'<div class="gr"></div>'+A(HOUSE,'right:8%;bottom:16%;width:16%')+A(HERO(),'left:20%;bottom:14%;width:18%','bob')],
+ title:['night',()=>stars()+'<div class="gr"></div>'+`<div class="a zoom" style="left:0;right:0;top:16%;text-align:center;line-height:1.1;font:400 clamp(34px,8vw,64px) 'Black Han Sans';color:#ffcf33;-webkit-text-stroke:2px #2b1a12;text-shadow:0 5px 0 #2b1a12">귀찮음 RPG</div><div class="a" style="left:0;right:0;top:52%;text-align:center;line-height:1.2;color:#fff;font-size:clamp(15px,2.6vw,20px);animation:tw 1s infinite alternate">▶ 눌러서 시작</div>`+A(HERO(),'left:8%;bottom:10%;width:14%','bob')+A(monSVG(BASE[2]),'right:8%;bottom:10%;width:16%','bob')],
  end:['gold',()=>`<div class="a zoom" style="left:0;right:0;top:10%;text-align:center;line-height:1.2;font:400 clamp(30px,7vw,56px) 'Black Han Sans';color:#2b1a12">THE END</div>`+'<div class="gr"></div>'+A(HERO('win'),'left:41%;bottom:14%;width:18%','bob')],
 };
 let chosen=false;
@@ -90,9 +91,11 @@ function say(spk,text){spP=null;if(!tts||!voiceOn)return null;
  const v=VO(spk),p=tts.speak([{text:String(text).replace(/\n/g,' '),voice:v.voice,rate:v.rate,language:'ko'}]).catch(e=>{if(e&&e.code==='not_granted'){tts=null;vUI()}});spP=p;return p}
 function hush(){try{tts&&tts.stop()}catch(e){}}
 function vUI(){document.querySelectorAll('#svoice,#tvoice').forEach(b=>{b.hidden=!tts;b.classList.toggle('off',!voiceOn);b.textContent=voiceOn?'목소리 ON':'목소리 OFF';b.setAttribute('aria-pressed',voiceOn)})}
+let curFx='',spAt=0;
 function schedule(){clearTimeout(at);at=null;const b=$('sauto');b.classList.add('wait');const my=++tok;
- if(!auto||!$('story').classList.contains('on')||$('story').classList.contains('choosing'))return;
- if(spP){spP.then(()=>{if(my===tok&&auto&&$('story').classList.contains('on')&&!$('story').classList.contains('choosing'))at=setTimeout(()=>{at=null;adv()},700)});return}
+ if(curFx==='title'||!auto||!$('story').classList.contains('on')||$('story').classList.contains('choosing'))return;
+ const minMs=1200+full.length*40;
+ if(spP){spP.then(()=>{const w=Math.max(700,minMs-(Date.now()-spAt));if(my===tok&&auto&&$('story').classList.contains('on')&&!$('story').classList.contains('choosing'))at=setTimeout(()=>{at=null;adv()},w)});return}
  const ms=1400+full.length*45;b.style.setProperty('--t',ms+'ms');void b.offsetWidth;b.classList.remove('wait');
  at=setTimeout(()=>{at=null;if(auto&&$('story').classList.contains('on')&&!$('story').classList.contains('choosing'))adv()},ms)}
 function type(t){clearInterval(tw);clearTimeout(at);full=t;const el=$('stxt');$('sauto').classList.add('wait');if(RM){el.textContent=t;tw=null;schedule();return}let i=0;el.textContent='';tw=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(tw);tw=null;schedule()}},32)}
@@ -104,7 +107,7 @@ function adv(){
  st.className=F[0];st.innerHTML=(stitle?`<div id="stitle">${esc(stitle)}</div>`:'')+F[1]();stitle='';
  if(fx==='curse'||fx==='bossdie'){st.classList.add('flash')}
  if(fx==='quake'||fx==='curse'||fx==='boss'||fx==='midin'){const s=$('screen');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
- $('sspk').textContent=a;say(a,b);type(b);
+ curFx=fx;$('sspk').textContent=a;spAt=Date.now();if(fx!=='title')say(a,b);else spP=null;type(b);
  const ch=sq.length===0&&sdone&&sdone.choices;
  $('story').classList.toggle('choosing',!!ch);
  $('sskip').style.display=ch?'none':'';
@@ -362,7 +365,7 @@ $('ups').addEventListener('click',e=>{const b=e.target.closest('button');if(b)bu
 const askOn=()=>{if(!$('story').classList.contains('on'))$('ask').classList.add('on')};
 $('restart').onclick=askOn;$('reset').onclick=askOn;
 $('askno').onclick=()=>$('ask').classList.remove('on');
-$('askyes').onclick=()=>{$('ask').classList.remove('on');$('mer').classList.remove('on');lock=false;S=fresh();render();scene(PRO,'귀찮음 RPG',firstHelp)};
+$('askyes').onclick=()=>{$('ask').classList.remove('on');$('mer').classList.remove('on');lock=false;S=fresh();render();scene(PRO,'',firstHelp)};
 function showHelp(){$('helpok').textContent='닫기';$('hitems').innerHTML=Object.values(ITEMS).map(it=>`<div>${it.ic}<span><b>${it.n}</b><small>${it.d} · 코인 ${it.p}</small></span></div>`).join('');$('help').classList.add('on');$('helpok').focus()}
 function firstHelp(){let seen=false;try{seen=localStorage.getItem('lazyrpgHelp')==='1'}catch(e){}if(!seen){showHelp();$('helpok').textContent='알겠어요, 시작!'}}
 $('helpb').onclick=showHelp;$('helpq').onclick=showHelp;$('a6').onclick=showHelp;
@@ -377,6 +380,6 @@ $('sfxb').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('lazyrpgSfx',sfxOn?
 (async()=>{try{tts=await window.claude?.use?.('tts')}catch(e){tts=null}vUI();
  if(tts){try{tts.onState(({state})=>document.querySelectorAll('#svoice,#tvoice').forEach(b=>b.classList.toggle('talk',state==='speaking')))}catch(e){}}})();
 autoUI();
-const start=d=>{const sv=(d&&d.mons)?d:load();S=sv||fresh();S.up=Object.assign({atk:0,hp:0,def:0,crit:0,heal:0},S.up);S.gold=S.gold||0;S.bag=S.bag||[];render();if(!sv)scene(PRO,'귀찮음 RPG',firstHelp);window.claude?.hot?.snapshot?.(()=>S)};
+const start=d=>{const sv=(d&&d.mons)?d:load();S=sv||fresh();S.up=Object.assign({atk:0,hp:0,def:0,crit:0,heal:0},S.up);S.gold=S.gold||0;S.bag=S.bag||[];render();if(!sv)scene(PRO,'',firstHelp);window.claude?.hot?.snapshot?.(()=>S)};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
