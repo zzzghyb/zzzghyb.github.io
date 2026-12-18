@@ -90,7 +90,7 @@ const VO=k=>({voice:VOICES[k]||'glassy',rate:1});
 function say(spk,text){spP=null;if(!tts||!voiceOn)return null;
  const v=VO(spk),p=tts.speak([{text:String(text).replace(/\n/g,' '),voice:v.voice,rate:v.rate,language:'ko'}]).catch(e=>{if(e&&e.code==='not_granted'){tts=null;vUI()}});spP=p;return p}
 function hush(){try{tts&&tts.stop()}catch(e){}}
-function vUI(){document.querySelectorAll('#svoice,#tvoice').forEach(b=>{b.hidden=!tts;b.classList.toggle('off',!voiceOn);b.textContent=voiceOn?'목소리 ON':'목소리 OFF';b.setAttribute('aria-pressed',voiceOn)})}
+function vUI(){document.querySelectorAll('#tvoice').forEach(b=>{b.hidden=!tts;b.classList.toggle('off',!voiceOn);b.textContent=voiceOn?'목소리 ON':'목소리 OFF';b.setAttribute('aria-pressed',voiceOn)})}
 let curFx='',spAt=0;
 function schedule(){clearTimeout(at);at=null;const b=$('sauto');b.classList.add('wait');const my=++tok;
  if(curFx==='title'||!auto||!$('story').classList.contains('on')||$('story').classList.contains('choosing'))return;
@@ -116,7 +116,7 @@ function adv(){
  if(ch){ch.forEach((c,k)=>{const bt=document.createElement('button');bt.type='button';bt.className='ch';bt.textContent=c.t;bt.disabled=!!c.off;bt.onclick=ev=>{ev.stopPropagation();sdone=null;$('story').classList.remove('on','choosing');document.querySelectorAll('.sbtns .ch').forEach(x=>x.remove());$('sskip').style.display='';$('snext').style.display='';c.f()};$('story').querySelector('.sbtns').append(bt)})}
  else $('snext').textContent=sq.length?'다음 ▶':'계속 ▶';
 }
-$('story').addEventListener('click',e=>{if(e.target.id==='svoice'){toggleVoice();return}if(e.target.id==='sauto'){auto=!auto;try{localStorage.setItem('lazyrpgAuto',auto?'1':'0')}catch(_){}autoUI();if(!tw)schedule();return}if($('story').classList.contains('choosing')){if(tw){clearInterval(tw);tw=null;$('stxt').textContent=full}return}if(e.target.id==='sskip'){clearInterval(tw);tw=null;sq=sdone&&sdone.choices?sq.slice(-1):[];adv()}else adv()});
+$('story').addEventListener('click',e=>{if(e.target.id==='sauto'){auto=!auto;try{localStorage.setItem('lazyrpgAuto',auto?'1':'0')}catch(_){}autoUI();if(!tw)schedule();return}if($('story').classList.contains('choosing')){if(tw){clearInterval(tw);tw=null;$('stxt').textContent=full}return}if(e.target.id==='sskip'){clearInterval(tw);tw=null;sq=sdone&&sdone.choices?sq.slice(-1):[];adv()}else adv()});
 function load(){try{const d=JSON.parse(localStorage.getItem('lazyrpg1'));if(d&&d.mons)return d}catch(e){}return null}
 function save(){try{localStorage.setItem('lazyrpg1',JSON.stringify(S))}catch(e){}}
 
@@ -411,7 +411,7 @@ $('tvoice').onclick=toggleVoice;
 function sfxUI(){const b=$('sfxb');b.classList.toggle('off',!sfxOn);b.textContent=sfxOn?'소리 ON':'소리 OFF';b.setAttribute('aria-pressed',sfxOn)}
 $('sfxb').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('lazyrpgSfx',sfxOn?'1':'0')}catch(e){}sfxUI();if(sfxOn){sfx('up');if(wantBgm)startBgm('title');else setTimeout(syncMusic,50)}else stopBgm()};sfxUI();
 (async()=>{try{tts=await window.claude?.use?.('tts')}catch(e){tts=null}vUI();
- if(tts){try{tts.onState(({state})=>{document.querySelectorAll('#svoice,#tvoice').forEach(b=>b.classList.toggle('talk',state==='speaking'));duck(state==='speaking')})}catch(e){}}})();
+ if(tts){try{tts.onState(({state})=>{document.querySelectorAll('#tvoice').forEach(b=>b.classList.toggle('talk',state==='speaking'));duck(state==='speaking')})}catch(e){}}})();
 autoUI();
 const start=d=>{const sv=(d&&d.mons)?d:load();S=sv||fresh();S.up=Object.assign({atk:0,hp:0,def:0,crit:0,heal:0},S.up);S.gold=S.gold||0;S.bag=S.bag||[];render();if(!sv)intro(PRO,firstHelp);else intro([['','이어서 하려면 화면을 누르세요.','title']]);window.claude?.hot?.snapshot?.(()=>S)};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
