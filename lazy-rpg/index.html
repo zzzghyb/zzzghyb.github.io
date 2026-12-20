@@ -157,6 +157,8 @@ h1{font:400 clamp(30px,6vw,46px)/1.05 "Black Han Sans",sans-serif;margin:0;lette
 .sr{display:flex;gap:6px;margin-left:auto}
 .vbtn{font:inherit;font-size:15px;border:3px solid #2b1a12;border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer;background:#7fd6a0;color:#2b1a12}
 .vbtn.off{background:#fff;color:#2b1a1299}
+#toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-20px);background:#2b1a12;color:#fff;border-radius:99px;padding:8px 18px;font-size:16px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 .top .vbtn{border-radius:99px;box-shadow:0 3px 0 #2b1a12}
 .vbtn.talk{animation:pulse2 .6s infinite alternate}@keyframes pulse2{to{filter:brightness(1.15)}}
 #sauto{background:#fff;color:#2b1a12;position:relative;overflow:hidden}
@@ -339,6 +341,6 @@ h2{font:400 20px "Black Han Sans";margin:0 0 8px}
 </ul>
 <button type="button" id="helpok">닫기</button>
 </div></div>
-<script src="game.js?v=20261221c"></script>
+<script src="game.js?v=20261221d"></script>
 </body>
 </html>

@@ -431,7 +431,10 @@ $('helpok').onclick=()=>{$('help').classList.remove('on');try{localStorage.setIt
 $('help').addEventListener('click',e=>{if(e.target.id==='help')$('helpok').click()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('help').classList.contains('on'))$('helpok').click()});
 
-function toggleVoice(){if(!canVoice()){S.log+='\n\n(이 브라우저는 나레이션 목소리를 지원하지 않아요. 크롬이나 엣지에서 열어 보세요.)';render();return}voiceOn=!voiceOn;if(voiceOn&&!tts&&WS&&!wsVoice){pickVoice();if(!wsVoice){S.log+='\n\n(이 컴퓨터에 한국어 음성이 없어서 나레이션이 잘 안 들릴 수 있어요. 크롬이나 엣지를 써 보세요.)';render()}}try{localStorage.setItem('lazyrpgVoice',voiceOn?'1':'0')}catch(e){}if(!voiceOn)hush();vUI();if($('story').classList.contains('on')&&!tw)schedule()}
+function toggleVoice(){if(!canVoice()){S.log+='\n\n(이 브라우저는 나레이션 목소리를 지원하지 않아요. 크롬이나 엣지에서 열어 보세요.)';render();return}voiceOn=!voiceOn;if(voiceOn&&!tts&&WS&&!wsVoice){pickVoice();if(!wsVoice){S.log+='\n\n(이 컴퓨터에 한국어 음성이 없어서 나레이션이 잘 안 들릴 수 있어요. 크롬이나 엣지를 써 보세요.)';render()}}try{localStorage.setItem('lazyrpgVoice',voiceOn?'1':'0')}catch(e){}if(!voiceOn){hush();spP=null;duck(false)}vUI();toast(voiceOn?'나레이션 켜짐':'나레이션 꺼짐');
+ if(voiceOn){if($('story').classList.contains('on'))say($('sspk').textContent,full);else say('','나레이션을 켰어요.')}
+ if($('story').classList.contains('on')&&!tw)schedule()}
+function toast(t){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.append(el)}el.textContent=t;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1400)}
 $('tvoice').onclick=toggleVoice;
 function sfxUI(){const b=$('sfxb');b.classList.toggle('off',!sfxOn);b.textContent=sfxOn?'소리 ON':'소리 OFF';b.setAttribute('aria-pressed',sfxOn)}
 $('sfxb').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('lazyrpgSfx',sfxOn?'1':'0')}catch(e){}sfxUI();if(sfxOn){sfx('up');if(wantBgm)startBgm('title');else setTimeout(syncMusic,50)}else stopBgm()};sfxUI();
