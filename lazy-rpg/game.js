@@ -87,8 +87,9 @@ function autoUI(){const b=$('sauto');b.classList.toggle('on',auto);b.setAttribut
 let tts=null,voiceOn=true,spP=null,tok=0;try{voiceOn=localStorage.getItem('lazyrpgVoice')!=='0'}catch(e){}
 const VOICES={'':'rounded','용사':'airy','귀찮음 마왕':'buttery'};
 const VO=k=>({voice:VOICES[k]||'glassy',rate:1});
-function say(spk,text){spP=null;if(!tts||!voiceOn)return null;
- const v=VO(spk),p=tts.speak([{text:String(text).replace(/\n/g,' '),voice:v.voice,rate:v.rate,language:'ko'}]).catch(e=>{if(e&&e.code==='not_granted'){tts=null;vUI()}});spP=p;return p}
+let ttsWait=0;
+function say(spk,text){spP=null;if(!tts||!voiceOn||Date.now()<ttsWait)return null;
+ const v=VO(spk),p=tts.speak([{text:String(text).replace(/\n/g,' '),voice:v.voice,rate:v.rate,language:'ko'}]).catch(e=>{const c=e&&e.code;if(c==='not_granted'){tts=null;vUI()}else if(c==='rate_limited')ttsWait=Date.now()+15000});spP=p;return p}
 function hush(){try{tts&&tts.stop()}catch(e){}}
 function vUI(){document.querySelectorAll('#tvoice').forEach(b=>{b.hidden=!tts;b.classList.toggle('off',!voiceOn);b.textContent=voiceOn?'목소리 ON':'목소리 OFF';b.setAttribute('aria-pressed',voiceOn)})}
 let curFx='',spAt=0;
@@ -107,7 +108,7 @@ function adv(){
  st.className=F[0];st.innerHTML=(stitle?`<div id="stitle">${esc(stitle)}</div>`:'')+F[1]();stitle='';
  if(fx==='curse'||fx==='bossdie'){st.classList.add('flash')}
  if(fx==='quake'||fx==='curse'||fx==='boss'||fx==='midin'){const s=$('screen');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
- curFx=fx;$('sspk').textContent=a;spAt=Date.now();if(fx!=='title')say(a,b);else spP=null;type(b);
+ curFx=fx;$('sspk').textContent=a;spAt=Date.now();if(fx!=='title'){say(a,b);type(b)}else{spP=null;clearInterval(tw);tw=null;full=b;$('stxt').textContent=b}
  const ch=sq.length===0&&sdone&&sdone.choices;
  $('story').classList.toggle('choosing',!!ch);
  $('sskip').style.display=ch?'none':'';
@@ -208,7 +209,7 @@ function syncMusic(){if(!sfxOn||wantBgm)return;try{if(!ac||ac.state!=='running')
 function stopBgm(f=1.2){if(!BGM.on)return;BGM.on=false;BGM.cur='';clearInterval(BGM.tm);try{const g=BGM.g;g.gain.cancelScheduledValues(ac.currentTime);g.gain.setValueAtTime(g.gain.value,ac.currentTime);g.gain.linearRampToValueAtTime(0,ac.currentTime+f);setTimeout(()=>g.disconnect(),f*1000+200)}catch(e){}}
 let wantBgm=false;
 document.addEventListener('visibilitychange',()=>{if(!ac)return;try{if(document.hidden){ac.suspend()}else if(sfxOn){ac.resume().then(()=>{BGM.next=ac.currentTime+.06;syncMusic()})}}catch(e){}});
-const gest=()=>{if(wantBgm)startBgm('title');else{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume().then(syncMusic)}catch(e){}}};
+const gest=()=>{try{if(ac&&ac.state!=='running'&&sfxOn)ac.resume()}catch(e){}if(wantBgm)startBgm('title');else{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume().then(syncMusic)}catch(e){}}};
 addEventListener('pointerdown',gest,true);addEventListener('keydown',gest,true);
 function intro(lines,done){wantBgm=true;scene(lines,'',()=>{wantBgm=false;stopBgm();done&&done()});try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='running')startBgm('title')}catch(e){}}
 function sfx(k){if(!sfxOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();const t=ac.currentTime;
