@@ -96,13 +96,13 @@ function wsSay(spk,text){return new Promise(res=>{try{WS.cancel();const u=new Sp
  u.onstart=()=>{duck(true);document.querySelectorAll('#tvoice').forEach(b=>b.classList.add('talk'))};
  const done=()=>{duck(false);document.querySelectorAll('#tvoice').forEach(b=>b.classList.remove('talk'));res()};u.onend=done;u.onerror=done;
  WS.speak(u);setTimeout(done,Math.max(4000,text.length*260))}catch(e){res()}})}
-function canVoice(){return !!(tts||(WS&&wsVoice))}
+function canVoice(){return !!(tts||WS)}
 function say(spk,text){spP=null;if(!voiceOn||!text)return null;
- if(!tts){if(WS&&wsVoice){spP=wsSay(spk,text);return spP}return null}
+ if(!tts){if(WS){spP=wsSay(spk,text);return spP}return null}
  if(Date.now()<ttsWait)return null;
  const v=VO(spk),p=tts.speak([{text:String(text).replace(/\n/g,' '),voice:v.voice,rate:v.rate,language:'ko'}]).catch(e=>{const c=e&&e.code;if(c==='not_granted'){tts=null;vUI()}else if(c==='rate_limited')ttsWait=Date.now()+15000});spP=p;return p}
 function hush(){try{tts&&tts.stop()}catch(e){}try{WS&&!tts&&WS.cancel()}catch(e){}}
-function vUI(){document.querySelectorAll('#tvoice').forEach(b=>{b.hidden=!canVoice();b.classList.toggle('off',!voiceOn);b.textContent=voiceOn?'목소리 ON':'목소리 OFF';b.setAttribute('aria-pressed',voiceOn)})}
+function vUI(){document.querySelectorAll('#tvoice').forEach(b=>{b.hidden=!canVoice();b.classList.toggle('off',!voiceOn);b.textContent=voiceOn?'나레이션 ON':'나레이션 OFF';b.setAttribute('aria-pressed',voiceOn)})}
 let curFx='',spAt=0;
 function schedule(){clearTimeout(at);at=null;const b=$('sauto');b.classList.add('wait');const my=++tok;
  if(curFx==='title'||!auto||!$('story').classList.contains('on')||$('story').classList.contains('choosing'))return;
@@ -431,7 +431,7 @@ $('helpok').onclick=()=>{$('help').classList.remove('on');try{localStorage.setIt
 $('help').addEventListener('click',e=>{if(e.target.id==='help')$('helpok').click()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('help').classList.contains('on'))$('helpok').click()});
 
-function toggleVoice(){voiceOn=!voiceOn;try{localStorage.setItem('lazyrpgVoice',voiceOn?'1':'0')}catch(e){}if(!voiceOn)hush();vUI();if($('story').classList.contains('on')&&!tw)schedule()}
+function toggleVoice(){voiceOn=!voiceOn;if(voiceOn&&!tts&&WS&&!wsVoice){pickVoice();if(!wsVoice){S.log+='\n\n(이 컴퓨터에 한국어 음성이 없어서 나레이션이 잘 안 들릴 수 있어요. 크롬이나 엣지를 써 보세요.)';render()}}try{localStorage.setItem('lazyrpgVoice',voiceOn?'1':'0')}catch(e){}if(!voiceOn)hush();vUI();if($('story').classList.contains('on')&&!tw)schedule()}
 $('tvoice').onclick=toggleVoice;
 function sfxUI(){const b=$('sfxb');b.classList.toggle('off',!sfxOn);b.textContent=sfxOn?'소리 ON':'소리 OFF';b.setAttribute('aria-pressed',sfxOn)}
 $('sfxb').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('lazyrpgSfx',sfxOn?'1':'0')}catch(e){}sfxUI();if(sfxOn){sfx('up');if(wantBgm)startBgm('title');else setTimeout(syncMusic,50)}else stopBgm()};sfxUI();
