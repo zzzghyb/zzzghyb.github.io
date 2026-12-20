@@ -88,10 +88,21 @@ let tts=null,voiceOn=true,spP=null,tok=0;try{voiceOn=localStorage.getItem('lazyr
 const VOICES={'':'rounded','용사':'airy','귀찮음 마왕':'buttery'};
 const VO=k=>({voice:VOICES[k]||'glassy',rate:1});
 let ttsWait=0;
-function say(spk,text){spP=null;if(!tts||!voiceOn||Date.now()<ttsWait)return null;
+const WS=('speechSynthesis' in window)?window.speechSynthesis:null;let wsVoice=null;
+function pickVoice(){if(!WS)return;const v=WS.getVoices().filter(x=>/^ko/i.test(x.lang));wsVoice=v.find(x=>/google/i.test(x.name))||v.find(x=>/heami|yuna|sunhi|korean/i.test(x.name))||v[0]||null;vUI()}
+if(WS){setTimeout(pickVoice,0);try{WS.addEventListener('voiceschanged',pickVoice)}catch(e){}}
+const WSP=k=>k===''?{pitch:1,rate:1}:k==='용사'?{pitch:1.35,rate:1.05}:k==='귀찮음 마왕'?{pitch:.45,rate:.85}:{pitch:1.7,rate:1};
+function wsSay(spk,text){return new Promise(res=>{try{WS.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/\n/g,' '));u.lang='ko-KR';if(wsVoice)u.voice=wsVoice;const p=WSP(spk);u.pitch=p.pitch;u.rate=p.rate;
+ u.onstart=()=>{duck(true);document.querySelectorAll('#tvoice').forEach(b=>b.classList.add('talk'))};
+ const done=()=>{duck(false);document.querySelectorAll('#tvoice').forEach(b=>b.classList.remove('talk'));res()};u.onend=done;u.onerror=done;
+ WS.speak(u);setTimeout(done,Math.max(4000,text.length*260))}catch(e){res()}})}
+function canVoice(){return !!(tts||(WS&&wsVoice))}
+function say(spk,text){spP=null;if(!voiceOn||!text)return null;
+ if(!tts){if(WS&&wsVoice){spP=wsSay(spk,text);return spP}return null}
+ if(Date.now()<ttsWait)return null;
  const v=VO(spk),p=tts.speak([{text:String(text).replace(/\n/g,' '),voice:v.voice,rate:v.rate,language:'ko'}]).catch(e=>{const c=e&&e.code;if(c==='not_granted'){tts=null;vUI()}else if(c==='rate_limited')ttsWait=Date.now()+15000});spP=p;return p}
-function hush(){try{tts&&tts.stop()}catch(e){}}
-function vUI(){document.querySelectorAll('#tvoice').forEach(b=>{b.hidden=!tts;b.classList.toggle('off',!voiceOn);b.textContent=voiceOn?'목소리 ON':'목소리 OFF';b.setAttribute('aria-pressed',voiceOn)})}
+function hush(){try{tts&&tts.stop()}catch(e){}try{WS&&!tts&&WS.cancel()}catch(e){}}
+function vUI(){document.querySelectorAll('#tvoice').forEach(b=>{b.hidden=!canVoice();b.classList.toggle('off',!voiceOn);b.textContent=voiceOn?'목소리 ON':'목소리 OFF';b.setAttribute('aria-pressed',voiceOn)})}
 let curFx='',spAt=0;
 function schedule(){clearTimeout(at);at=null;const b=$('sauto');b.classList.add('wait');const my=++tok;
  if(curFx==='title'||!auto||!$('story').classList.contains('on')||$('story').classList.contains('choosing'))return;
