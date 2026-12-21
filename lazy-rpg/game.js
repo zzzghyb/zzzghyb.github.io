@@ -39,7 +39,7 @@ const END=[['귀찮음 마왕','크윽… 이렇게 부지런한 용사는 처�
 const SHAPES=['slime','goblin','golem','ghost','dragon'],COLORS=['#ff8fab','#b197fc','#ffd43b','#63e6be','#ff922b','#74c0fc'];
 let S;
 function lineup(day){const a=MIDS[(day*2-2)%MIDS.length],b=MIDS[(day*2-1)%MIDS.length],mk=m=>({...m,cur:m.hp,done:false}),mm=m=>({...mk(m),mid:true});return[mk(BASE[0]),mk(BASE[1]),mm(a),mk(BASE[2]),mk(BASE[3]),mk(BASE[4]),mm(b)]}
-function fresh(day=1){return{lv:1,xp:0,hp:80,max:80,charge:0,snacks:3,gold:0,bag:['bar','bar'],up:{atk:0,hp:0,def:0,crit:0,heal:0},kills:0,day:1,post:0,faints:0,offer:false,guard:false,mons:lineup(day),i:0,log:`${BASE[0].n}: "${BASE[0].intro}"\n\n무엇을 할까?`}}
+function fresh(day=1){return{lv:1,xp:0,hp:80,max:80,charge:0,gold:0,bag:['bar'],up:{atk:0,hp:0,def:0,crit:0,heal:0},kills:0,day:1,post:0,faints:0,offer:false,guard:false,mons:lineup(day),i:0,log:`${BASE[0].n}: "${BASE[0].intro}"\n\n무엇을 할까?`}}
 function newDay(){const o=S;S=fresh((o.day||1)+1);Object.assign(S,{lv:o.lv,xp:o.xp,max:o.max,hp:o.max,kills:o.kills,gold:o.gold||0,bag:o.bag||[],up:o.up||S.up,day:(o.day||1)+1});const k=1+(S.day-1)*.4,ak=1+(S.day-1)*.22;S.mons.forEach(m=>{m.hp=Math.round(m.hp*k);m.cur=m.hp;m.atk=m.atk.map(a=>Math.round(a*ak))});S.log=`${S.day}일째 아침. 귀찮음이 다시 태어났다! (몬스터 강화)\n\n${S.mons[0].n}: "${S.mons[0].intro}"`;render()}
 let sq=[],sdone=null;
 let stitle='',tw=null,full='';
@@ -161,7 +161,7 @@ const UPS=[
  {k:'hp',n:'체력 단련',d:l=>`최대 의욕 +20 (지금 +${l*20})`,c:l=>Math.round(25*1.75**l)},
  {k:'def',n:'갑옷 강화',d:l=>`받는 피해 -8% (지금 -${l*8}%)`,c:l=>Math.round(30*1.75**l)},
  {k:'crit',n:'집중력 수련',d:l=>`치명타 확률 +6% (지금 ${15+l*6}%)`,c:l=>Math.round(35*1.75**l)},
- {k:'heal',n:'간식 연구',d:l=>`간식 회복량 +10 (지금 +${l*10})`,c:l=>Math.round(20*1.75**l)},
+ {k:'heal',n:'간식 연구',d:l=>`초코바·드링크 회복량 +10 (지금 +${l*10})`,c:l=>Math.round(20*1.75**l)},
 ];
 const BGS={
  field:['들판',`<i class="wall" style="background:#bfe6ff"></i><i class="sun" style="top:8%;left:6%"></i><i class="cloud" style="top:12%;right:12%"></i><i class="cloud" style="top:24%;right:40%;transform:scale(.7)"></i><i class="fl" style="background:#8fd16a"></i>`],
@@ -260,12 +260,11 @@ function render(){
  $('shd').style.display=ud>=1?'':'none';
  $('armor').setAttribute('fill',ud>=3?'#b8c4d0':'#3fa9ff');$('helm').style.display=ud>=1?'':'none';
  $('chg').textContent=`필살기 · 충전 ${Math.min(S.charge,3)}/3`;
- $('snk').textContent=`의욕 회복 · ${S.snacks}개 남음`;
  const m=cur(),end=!m;setBg(m);
  $('mon').style.visibility=end?'hidden':'visible';
  if(m){$('mname').textContent=(m.mid?'[보스] ':m.boss?'[최종 보스] ':'')+m.n;$('msvg').style.transform=m.mid||m.boss?'scale(1.15)':'';$('mhp').style.width=Math.max(0,m.cur/m.hp*100)+'%';$('msvg').innerHTML=monSVG(m)}
  const L=busy()||end;
- $('a1').disabled=L;$('a2').disabled=L||S.charge<3;$('a3').disabled=L||S.snacks<1||S.hp>=S.max;$('a4').disabled=L||!!(m&&(m.boss||m.mid));$('a5').disabled=L;
+ $('a1').disabled=L;$('a2').disabled=L||S.charge<3;$('a4').disabled=L||!!(m&&(m.boss||m.mid));$('a5').disabled=L;
  $('warn').classList.toggle('on',!!(m&&m.charging));$('mon').classList.toggle('charging',!!(m&&m.charging));$('hero').classList.toggle('guard',!!S.guard);
  if(!lock){$('turn').textContent='용사의 턴';$('turn').classList.remove('mt')}
  let got=[];try{got=JSON.parse(localStorage.getItem('lazyrpgEnd'))||[]}catch(e){}
@@ -291,7 +290,8 @@ const ITEMS={
  note:{n:'요약 노트',p:40,d:'적 체력 25% 깎기',ic:IC(`<rect x="8" y="5" width="24" height="30" rx="3" fill="#fff" ${SK}/><path d="M13 13h14M13 19h14M13 25h9" stroke="#3fa9ff" stroke-width="2.5"/>`),use:l=>{const m=cur();l.push('요약 노트로 핵심만 쏙쏙! 일이 확 줄었다.');hitMon(l,Math.max(1,Math.round(m.cur*.25)),false)}},
 };
 const BAGMAX=8;
-function heal(l,v,nm){setTimeout(()=>tempFace('h','win',900),50);const h=Math.min(S.max-S.hp,v);S.hp+=h;pop($('hsvg'),'+'+h);l.push(`${nm}을(를) 먹었다! 의욕 +${h}`)}
+function hasFood(){return S.bag.some(k=>k==='bar'||k==='drink')}
+function heal(l,v,nm){setTimeout(()=>tempFace('h','win',900),50);const h=Math.min(S.max-S.hp,v+(S.up.heal||0)*10);S.hp+=h;pop($('hsvg'),'+'+h);l.push(`${nm}을(를) 먹었다! 의욕 +${h}`)}
 const busy=()=>lock||$('story').classList.contains('on')||$('mer').classList.contains('on');
 function useItem(i){const k=S.bag[i],it=ITEMS[k];if(!it||busy()||!cur())return;
  if((k==='bar'||k==='drink')&&S.hp>=S.max){$('itip').textContent='의욕이 이미 가득 찼어요.';return}
@@ -320,7 +320,7 @@ function enemy(m){
  if(m.sp&&!m.charging&&Math.random()<.3){anim($('msvg'),'lunge-l');let t=`${m.n}의 ${m.spl}`;
   if(m.sp==='drain'){S.charge=0;const d=rnd(4,7);S.hp-=d;pop($('hsvg'),'-'+d);hurtFX(m,false);t+=` · 의욕 -${d}`}
   if(m.sp==='heal'){const h=Math.round(m.hp*.15);m.cur=Math.min(m.hp,m.cur+h);pop($('msvg'),'+'+h)}
-  if(m.sp==='steal'){if(S.snacks>0)S.snacks--;else t='배고픔 하마가 간식을 찾았지만 하나도 없었다! 하마가 시무룩해졌다.'}
+  if(m.sp==='steal'){const fi=S.bag.findIndex(k=>k==='bar'||k==='drink');if(fi>=0){t+=` (${ITEMS[S.bag[fi]].n})`;S.bag.splice(fi,1)}else t='배고픔 하마가 배낭을 뒤졌지만 먹을 게 하나도 없었다! 하마가 시무룩해졌다.'}
   if(m.sp==='heavy'){const d=Math.max(1,Math.round(rnd(...m.atk)*1.8*(S.guard?.4:1)*(1-(S.up.def||0)*.08)));S.hp-=d;anim($('hsvg'),'hit');anim($('screen'),'hurt');pop($('hsvg'),'-'+d);hurtFX(m,S.guard);t+=` 의욕 -${d}`}
   if(S.hp<=0){S.hp=S.max;m.cur=Math.max(m.cur,Math.round(m.hp*.6));S.charge=0;S.faints=(S.faints||0)+1;t+='\n\n의욕이 바닥났다… 침대로 귀환했다.'}
   S.log+='\n'+t;return}
@@ -339,7 +339,7 @@ function ending(k){getEnd(k);render();const n=Object.keys(ENDS).indexOf(k)+1;
 function offer(m){
  const d=()=>{};d.choices=[
   {t:'같이 눕는다',f:()=>{m.done=true;next();render();ending('nap')}},
-  {t:S.snacks>0?'간식을 나눠 준다':'간식을 나눠 준다 (간식 없음)',off:S.snacks<1,f:()=>{S.snacks--;m.done=true;S.kills++;next();render();ending('snack')}},
+  {t:hasFood()?'간식을 나눠 준다':'간식을 나눠 준다 (배낭에 간식 없음)',off:!hasFood(),f:()=>{S.bag.splice(S.bag.findIndex(k=>k==='bar'||k==='drink'),1);m.done=true;S.kills++;next();render();ending('snack')}},
   {t:'끝까지 싸운다',f:()=>{m.enraged=true;S.log='"유혹엔 안 넘어가!"\n귀찮음 마왕이 분노했다! (공격력 상승)';render()}},
  ];
  scene([['귀찮음 마왕','헉… 헉… 잠깐! 싸우지 말고…','offer'],['귀찮음 마왕','그냥 나랑 같이 누워서 쉬지 않겠느냐? 따뜻하고, 포근하고…','offer'],['','어떻게 할까?','offer']],'선택',d);
@@ -381,13 +381,13 @@ function hitMon(lines,d,crit,focus){
  lines.push(`${crit?'치명타! ':''}${m.n}에게 ${d}의 데미지!`);
  if(m.boss&&!S.offer&&m.cur<=m.hp*.35){m.cur=Math.max(1,m.cur);S.offer=true;S.skipEnemy=true;lines.push('\n마왕이 비틀거린다…!');setTimeout(()=>offer(m),900);return}
  if(m.cur<=0){
-  m.cur=0;m.done=true;S.kills++;setTimeout(()=>tempFace('h','win',1200),300);S.skipEnemy=true;const g=Math.round(m.hp*.5);S.xp+=g;const cn=Math.round(m.hp*.45);S.gold=(S.gold||0)+cn;if(!m.boss&&S.bag.length<BAGMAX&&Math.random()<(m.mid?1:.3)){const dk=pick(m.mid?['drink','bomb','note','blanket']:['bar','bar','coffee','charm','phones']);S.bag.push(dk);lines.push(`${ITEMS[dk].n}을(를) 주웠다! (배낭에 넣음)`)}
+  m.cur=0;m.done=true;S.kills++;setTimeout(()=>tempFace('h','win',1200),300);S.skipEnemy=true;const g=Math.round(m.hp*.5);S.xp+=g;const cn=Math.round(m.hp*.45);S.gold=(S.gold||0)+cn;if(!m.boss&&S.bag.length<BAGMAX&&Math.random()<(m.mid?1:.4)){const dk=pick(m.mid?['drink','drink','bomb','note','blanket']:['bar','bar','bar','coffee','charm','phones']);S.bag.push(dk);lines.push(`${ITEMS[dk].n}을(를) 주웠다! (배낭에 넣음)`)}
   lines.push(`${m.n}을(를) 처치했다! 경험치 +${g} · 코인 +${cn}`,'(이제 진짜로 하러 가기!)');
   while(S.xp>=need()){S.xp-=need();S.lv++;S.max+=10;S.hp=S.max;lines.push(`레벨 업! Lv.${S.lv} · 최대 의욕 ${S.max}`)}
   next();
   if(m.boss){lines.push('\n귀찮음 마왕을 물리쳤다!');const p=S.post||0,f=S.faints||0;const k=p>=3?'lazy':(p===0&&f===0)?'perfect':f>=2?'guts':'normal';setTimeout(()=>ending(k),900)}
   else if(S.i<0){
-   const dd=(S.day||1)-1,hp=Math.round(BOSS.hp*(1+dd*.4));S.mons.push({...BOSS,hp,cur:hp,done:false,atk:BOSS.atk.map(a=>Math.round(a*(1+dd*.22)))});next();S.hp=S.max;S.snacks=Math.max(S.snacks,2);
+   const dd=(S.day||1)-1,hp=Math.round(BOSS.hp*(1+dd*.4));S.mons.push({...BOSS,hp,cur:hp,done:false,atk:BOSS.atk.map(a=>Math.round(a*(1+dd*.22)))});next();S.hp=S.max;if(S.bag.length<BAGMAX&&!hasFood()){S.bag.push('bar');lines.push('(배낭 바닥에서 초코바 하나를 찾았다!)')}
    lines.push('\n모든 몬스터를 물리쳤다… 그런데 하늘이 어두워진다.');
    setTimeout(()=>scene(BOSSIN,'최종 보스',()=>{S.log=`귀찮음 마왕: "${BOSS.intro}"\n\n(의욕 회복! 마왕은 미룰 수 없다)`;render();setTimeout(()=>{openMer();$('msay').textContent='마왕 앞 마지막 가게다옹! 단단히 준비하라옹.'},400)}),900);
   }
@@ -398,7 +398,6 @@ function hitMon(lines,d,crit,focus){
 $('a1').onclick=()=>turn(l=>{const crit=S.luck||Math.random()<.15+(S.up.crit||0)*.06;S.luck=false;const d=Math.round(rnd(12,18)*atkMul()*(crit?2:1));S.charge++;hitMon(l,d,crit)});
 $('a2').onclick=()=>turn(l=>{S.charge=0;l.push('5분만 집중! 엄청난 집중력이 폭발한다!');hitMon(l,Math.round(rnd(36,46)*atkMul()),false,true)});
 $('a5').onclick=()=>turn(l=>{S.guard=true;S.charge++;l.push('버티기 자세! 이번 턴 받는 피해가 크게 줄어든다.\n(필살기 게이지 +1)')});
-$('a3').onclick=()=>turn(l=>{setTimeout(()=>tempFace('h','win',900),50);S.snacks--;const h=Math.min(S.max-S.hp,rnd(25,35)+(S.up.heal||0)*10);S.hp+=h;pop($('hsvg'),'+'+h);l.push(`${pick(['초코과자','젤리','컵라면','아이스크림'])}을(를) 먹었다! 의욕 +${h}`)});
 $('a4').onclick=()=>{if(lock)return;const m=cur();S.post=(S.post||0)+1;m.charging=false;m.hp=Math.round(m.hp*1.2);m.cur=m.hp;
  S.mons.push(S.mons.splice(S.i,1)[0]);next();
  S.log=`"내일 할게…" ${m.n}을(를) 미뤘다.\n${m.n}이(가) 더 커져서 줄 맨 뒤로 갔다. (HP ${m.hp})\n\n${cur().n}: "${cur().intro||'…'}"`;render();if(cur()&&cur().mid)announce(cur())};
@@ -416,7 +415,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTARE
  if($('mer').classList.contains('on')){if(k>='1'&&k<='3'){const b=$('wares').children[+k-1];if(b&&!b.disabled)b.click()}if(k==='escape')$('mbye').click();return}
  if(k==='a')return setTab('act');if(k==='b')return setTab('bag');if(k==='u')return setTab('up');if(k==='?'||k==='h')return showHelp();
  if(!/^[1-8]$/.test(k))return;const n=+k;
- if(tab==='act'){const id=['a1','a2','a5','a3','a4'][n-1];if(id&&!$(id).disabled)$(id).click()}
+ if(tab==='act'){const id=['a1','a2','a5','a4'][n-1];if(id&&!$(id).disabled)$(id).click()}
  else if(tab==='bag'){if(S.bag[n-1])useItem(n-1)}
  else if(tab==='up'){const u=UPS[n-1];if(u)buy(u.k)}});
 $('ups').addEventListener('click',e=>{const b=e.target.closest('button');if(b)buy(b.dataset.k)});
