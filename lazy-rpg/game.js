@@ -17,7 +17,7 @@ const MIDS=[
  {n:'배고픔 하마',s:'goblin',c:'#c58cff',hp:105,atk:[8,13],sp:'steal',spl:'간식 강탈! 간식을 하나 빼앗겼다',lines:['꼬르륵 함성!','"뭐 먹을까" 고민 지옥!'],intro:'그 간식… 나한테 주면 안 잡아먹지~',say:'간식 내놔~'},
 ];
 const BOSS={n:'귀찮음 마왕',s:'boss',c:'#5c5470',boss:true,hp:150,atk:[10,18],lines:['"아 몰라" 파동!','"그냥 누워" 최면술!','"5분만…" 무한 루프!','"내일의 내가 하겠지" 저주!'],intro:'모든 귀찮음은 나에게서 태어난다…'};
-const PRO=[['','화면을 누르면 이야기가 시작됩니다.','title'],['','옛날 옛적, 이불 왕국에 한 용사가 살았다.','bed'],['','용사의 소원은 단 하나.\n오늘 할 일을 다 끝내고 마음 편히 집에서 쉬는 것.','wish'],['귀찮음 마왕','크하하하! 이 세상의 모든 할 일에 저주를 내리노라!','curse'],['','할 일들이 전부 몬스터로 변해 버렸다!','transform'],['','몬스터를 모두 물리치면 마왕이 모습을 드러낸다고 한다.','march'],['용사','…일단 이불부터 나가야겠다.','wake']];
+const PRO=[['','옛날 옛적, 이불 왕국에 한 용사가 살았다.','bed'],['','용사의 소원은 단 하나.\n오늘 할 일을 다 끝내고 마음 편히 집에서 쉬는 것.','wish'],['귀찮음 마왕','크하하하! 이 세상의 모든 할 일에 저주를 내리노라!','curse'],['','할 일들이 전부 몬스터로 변해 버렸다!','transform'],['','몬스터를 모두 물리치면 마왕이 모습을 드러낸다고 한다.','march'],['용사','…일단 이불부터 나가야겠다.','wake']];
 const BOSSIN=[['','땅이 흔들린다… 하늘이 회색으로 물든다.','quake'],['귀찮음 마왕','제법이구나, 용사. 내 부하들을 전부 해치우다니.','boss'],['귀찮음 마왕','하지만 솔직히 말해 봐라.\n너도 그냥… 집에 가서 눕고 싶지 않으냐?','bosstalk'],['용사','…맞아. 그래서 너를 빨리 끝내고 집에 갈 거다!','resolve']];
 const ENDS={
  perfect:{name:'완벽한 하루',hint:'한 번도 미루지 않고, 쓰러지지도 않고 승리'},
@@ -409,6 +409,7 @@ let tab='act';
 function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});['act','bag','up'].forEach(k=>$('tp-'+k).hidden=k!==t)}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)});
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;
+ if($('title').classList.contains('on')){if(!$('title').classList.contains('menu-on')){e.preventDefault();titleMenu()}return}
  if($('help').classList.contains('on')||$('ask').classList.contains('on'))return;
  const k=e.key.toLowerCase();
  if($('story').classList.contains('on')){if((k===' '||k==='enter')&&!$('story').classList.contains('choosing')&&!(document.activeElement&&document.activeElement.tagName==='BUTTON')){e.preventDefault();adv()}return}
@@ -439,7 +440,20 @@ function sfxUI(){const b=$('sfxb');b.classList.toggle('off',!sfxOn);b.textConten
 $('sfxb').onclick=()=>{sfxOn=!sfxOn;try{localStorage.setItem('lazyrpgSfx',sfxOn?'1':'0')}catch(e){}sfxUI();if(sfxOn){sfx('up');if(wantBgm)startBgm('title');else setTimeout(syncMusic,50)}else stopBgm()};sfxUI();
 (async()=>{try{tts=await window.claude?.use?.('tts')}catch(e){tts=null}vUI();
  if(tts){try{tts.onState(({state})=>{document.querySelectorAll('#tvoice').forEach(b=>b.classList.toggle('talk',state==='speaking'));duck(state==='speaking')})}catch(e){}}})();
+let tHas=false,tConfirm=false;
+function showTitle(has){tHas=has;tConfirm=false;wantBgm=true;
+ $('tsky').innerHTML=[6,14,22,31,44,52,63,71,80,88,93,38].map((x,i)=>`<i class="star" style="left:${x}%;top:${5+(i*17)%45}%;animation-delay:${i*.25}s"></i>`).join('');
+ const ms=[BASE[0],BASE[2],MIDS[0],BOSS];
+ $('tparade').innerHTML=`<div style="left:8%">${HERO('atk')}</div>`+ms.map((m,i)=>`<div style="left:${30+i*16}%;animation-delay:${i*.2}s">${monSVG(m)}</div>`).join('');
+ $('tmain').textContent=has?'이어하기':'시작하기';$('tnew').hidden=!has;$('thint').hidden=!has;$('tnew').textContent='처음부터 하기 (스토리 보기)';$('tnew').classList.remove('warn');
+ $('title').classList.remove('menu-on');$('title').classList.add('on')}
+function titleMenu(){if(!$('title').classList.contains('menu-on')){$('title').classList.add('menu-on');startBgm('title');setTimeout(()=>$('tmain').focus(),50)}}
+function closeTitle(){$('title').classList.remove('on','menu-on')}
+$('title').addEventListener('click',e=>{if(!e.target.closest('button'))titleMenu()});
+$('tmain').onclick=()=>{closeTitle();if(tHas){wantBgm=false;stopBgm(.8);setTimeout(syncMusic,900)}else intro(PRO,firstHelp)};
+$('tnew').onclick=()=>{if(!tConfirm){tConfirm=true;$('tnew').textContent='정말 처음부터? 한 번 더 누르세요';$('tnew').classList.add('warn');return}
+ closeTitle();lock=false;S=fresh();render();intro(PRO,firstHelp)};
 autoUI();
-const start=d=>{const sv=(d&&d.mons)?d:load();S=sv||fresh();S.up=Object.assign({atk:0,hp:0,def:0,crit:0,heal:0},S.up);S.gold=S.gold||0;S.bag=S.bag||[];render();if(!sv)intro(PRO,firstHelp);else intro([['','이어서 하려면 화면을 누르세요.','title']]);window.claude?.hot?.snapshot?.(()=>S)};
+const start=d=>{const sv=(d&&d.mons)?d:load();S=sv||fresh();S.up=Object.assign({atk:0,hp:0,def:0,crit:0,heal:0},S.up);S.gold=S.gold||0;S.bag=S.bag||[];render();showTitle(!!sv);window.claude?.hot?.snapshot?.(()=>S)};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }

@@ -298,6 +298,44 @@ h2{font:400 20px "Black Han Sans";margin:0 0 8px}
 </div>
 
 <style>
+#title{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.5vh,22px);padding:20px;background:#1b2a4a;color:#fff;overflow:hidden;cursor:pointer;text-align:center}
+#title.on{display:flex}
+#title .sky{position:absolute;inset:0;pointer-events:none}
+#title .ground{position:absolute;left:0;right:0;bottom:0;height:24%;background:#3e6b35;border-top:6px solid #2f5a2a}
+#title .moon{position:absolute;top:8%;right:10%;width:clamp(50px,8vw,90px);aspect-ratio:1;border-radius:50%;background:#ffe9a8;box-shadow:0 0 40px #ffe9a888}
+#title .logo{position:relative;font:400 clamp(52px,12vw,120px)/1 "Black Han Sans",sans-serif;color:#ffcf33;-webkit-text-stroke:3px #2b1a12;text-shadow:0 8px 0 #2b1a12;animation:tlogo 2.6s ease-in-out infinite}
+@keyframes tlogo{50%{transform:translateY(-8px) rotate(-1.5deg)}}
+#title .sub{position:relative;font-size:clamp(15px,2.4vw,20px);opacity:.9;margin-top:-6px}
+#title .parade{position:absolute;left:0;right:0;bottom:16%;height:clamp(90px,18vh,160px);pointer-events:none}
+#title .parade>div{position:absolute;bottom:0;height:100%;animation:bob2 1.4s ease-in-out infinite}
+#title .parade svg{height:100%;width:auto}
+#title .press{position:relative;font-size:clamp(18px,3vw,26px);animation:tw 1s infinite alternate}
+#title .menu{position:relative;display:none;flex-direction:column;gap:10px;width:min(320px,86vw)}
+#title.menu-on .menu{display:flex}#title.menu-on .press{display:none}#title.menu-on{cursor:default}
+#title .menu button{font:inherit;font-size:20px;min-height:56px;border:4px solid #2b1a12;border-radius:14px;cursor:pointer;box-shadow:0 5px 0 #2b1a12;background:#fff;color:#2b1a12}
+#title .menu button.pri{background:#ffcf33}
+#title .menu button.warn{background:#ff7a59;color:#fff}
+#title .menu button:active{transform:translateY(3px);box-shadow:0 2px 0 #2b1a12}
+#title .menu button:focus-visible{outline:4px solid #8cc8ff;outline-offset:3px}
+#title .hint{position:relative;z-index:1;background:#000c;border-radius:12px;padding:8px 14px;font-size:clamp(13px,2vw,15px);line-height:1.45;max-width:min(440px,90vw)}
+#title .hint b{font-weight:400;color:#ffcf33}
+@media(max-width:560px){#title .parade>div:nth-child(n+4){display:none}#title .parade{bottom:12%}}
+#title .credit{position:absolute;bottom:10px;left:0;right:0;font-size:13px;opacity:.75}
+</style>
+<div id="title" role="dialog" aria-label="타이틀 화면">
+<div class="sky" id="tsky"></div><div class="moon"></div><div class="ground"></div>
+<div class="parade" id="tparade"></div>
+<div class="logo">귀찮음 RPG</div>
+<div class="sub">할 일이 몬스터가 되어 버렸다!</div>
+<div class="press">▶ 아무 곳이나 눌러서 시작</div>
+<div class="menu">
+<button type="button" class="pri" id="tmain">시작하기</button>
+<button type="button" id="tnew" hidden>처음부터 하기 (스토리 보기)</button>
+<p class="hint" id="thint" hidden>스토리를 못 보셨나요? <b>처음부터 하기</b>를 누르면 프롤로그부터 볼 수 있어요. (레벨과 진행은 처음으로 돌아가요)</p>
+</div>
+<div class="credit">made by zzzghyb</div>
+</div>
+<style>
 #help{position:fixed;inset:0;z-index:50;background:#0b0705cc;display:none;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
 #help.on{display:flex}
 .hc{background:var(--panel);color:var(--ink);border:5px solid #2b1a12;border-radius:20px;max-width:640px;width:100%;padding:18px;box-shadow:0 8px 0 #2b1a12;max-height:calc(100vh - 28px);overflow-y:auto;animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
@@ -339,6 +377,6 @@ h2{font:400 20px "Black Han Sans";margin:0 0 8px}
 </ul>
 <button type="button" id="helpok">닫기</button>
 </div></div>
-<script src="game.js?v=20261221e"></script>
+<script src="game.js?v=20261221f"></script>
 </body>
 </html>
