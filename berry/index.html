@@ -29,12 +29,14 @@ header h1{font-size:clamp(36px,7vw,52px);line-height:1.05;margin:8px 0 0}
 header p{margin:8px 0 18px;opacity:.95}
 #wrap{position:relative;background:#ffe3e8;border-radius:24px;overflow:hidden;box-shadow:0 8px 0 #9e1529}
 #cv{display:block;width:100%;height:clamp(240px,45vw,380px);touch-action:manipulation;cursor:pointer}
+#lv{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}#lv button{font-size:18px;padding:8px 18px;background:rgba(255,255,255,.22);color:#fff}#lv button[aria-pressed=true]{background:#fff;color:#b81d36}
 #hud{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;font-family:Jua,sans-serif;font-size:20px}
 </style>
 <header><div class="in">
 <a class="back" href="../">← 포트폴리오로</a>
 <h1>딸기는 집에 가고 싶다</h1>
 <p>화면을 누르거나 스페이스바로 점프. 생선이랑 새우를 피해서 집까지 달려가세요.</p>
+<div id="lv" role="group" aria-label="난이도"><button data-l="easy">쉬움</button><button data-l="normal">보통</button><button data-l="hard">어려움</button></div>
 <div id="wrap"><canvas id="cv"></canvas></div>
 <div id="hud"><span id="sc">집까지 남은 거리: 100m</span><span id="best">최고 기록: 0m</span></div>
 </div></header>
@@ -72,14 +74,22 @@ footer{text-align:center;padding:24px 16px 40px;font-size:14px;opacity:.7}
 {
 const cv=document.getElementById('cv'),x=cv.getContext('2d'),sc=document.getElementById('sc'),bestEl=document.getElementById('best');
 let W,H,G,best=0;
-try{best=+localStorage.getItem('berryBest')||0}catch(e){}
-bestEl.textContent='최고 기록: '+best+'m';
+const LV={easy:{s0:4.5,ramp:.028,g:.66,jv:13.5,buf:7,ga:0,gb:48,gr:240,hit:.45,tol:12},
+normal:{s0:4.75,ramp:.044,g:.68,jv:13.25,buf:3,ga:100,gb:24,gr:250,hit:.58,tol:9},
+hard:{s0:5,ramp:.06,g:.7,jv:13,buf:0,ga:200,gb:0,gr:260,hit:.7,tol:6}};
+let lvName='normal';try{const s=localStorage.getItem('berryLv');if(LV[s])lvName=s}catch(e){}
+let L=LV[lvName];
+const showBest=()=>{try{best=+localStorage.getItem('berryBest_'+lvName)||0}catch(e){best=0}bestEl.textContent='최고 기록: '+best+'m'};
+const lvBtns=[...document.querySelectorAll('#lv button')];
+const markLv=()=>lvBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lvName));
+lvBtns.forEach(b=>b.addEventListener('click',()=>{lvName=b.dataset.l;L=LV[lvName];try{localStorage.setItem('berryLv',lvName)}catch(e){}markLv();showBest();reset();st='ready';sc.textContent='집까지 남은 거리: 100m';b.blur()}));
+markLv();showBest();
 const fit=()=>{const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;x.setTransform(r,0,0,r,0,0);G=H-46};
 const ro=new ResizeObserver(fit);ro.observe(cv);fit();
 const GOAL=100;let st='ready',p,obs,dist,spd,t,last,clouds=[];
 for(let i=0;i<5;i++)clouds.push({x:Math.random()*1000,y:20+Math.random()*80,s:.5+Math.random()});
-const reset=()=>{p={y:0,v:0};obs=[];dist=0;spd=5;t=0};reset();
-const jump=()=>{if(st!=='run'){reset();st='run';return}if(p.y===0)p.v=13};
+const reset=()=>{p={y:0,v:0};obs=[];dist=0;spd=L.s0;t=0};reset();
+const jump=()=>{if(st!=='run'){reset();st='run';return}if(p.y<=L.buf&&p.v<=0)p.v=L.jv};
 cv.addEventListener('pointerdown',e=>{e.preventDefault();jump()});
 addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='ArrowUp')&&document.activeElement.id!=='q'){e.preventDefault();jump()}});
 
@@ -99,13 +109,13 @@ x.fillStyle='#ffe3e8';x.fillRect(0,0,W,H);
 x.fillStyle='#fff';for(const c of clouds){if(st==='run')c.x-=c.s*dt;if(c.x<-80)c.x=W+40;x.beginPath();x.arc(c.x,c.y,16,0,7);x.arc(c.x+20,c.y-6,20,0,7);x.arc(c.x+42,c.y,15,0,7);x.fill()}
 x.fillStyle='#3d9a4f';x.fillRect(0,G,W,H-G);x.fillStyle='#7bc47f';x.fillRect(0,G,W,6);
 const px=Math.min(90,W*.18),r=20;
-if(st==='run'){t+=dt;dist+=spd*dt*.012;spd=5+dist*.06;
-p.v-=.7*dt;p.y=Math.max(0,p.y+p.v*dt);if(p.y===0)p.v=Math.max(p.v,0);
-const lastO=obs[obs.length-1];if(dist<GOAL-6&&(!lastO||lastO.x<W-(200+Math.random()*260)))obs.push(Math.random()<.5?{x:W+30,w:44,h:30,k:0}:{x:W+30,w:30,h:30,k:1});
+if(st==='run'){t+=dt;dist+=spd*dt*.012;spd=L.s0+dist*L.ramp;
+p.v-=L.g*dt;p.y=Math.max(0,p.y+p.v*dt);if(p.y===0)p.v=Math.max(p.v,0);
+const lastO=obs[obs.length-1];if(dist<GOAL-6&&(!lastO||lastO.x<W-(L.ga+spd*L.gb+Math.random()*L.gr)))obs.push(Math.random()<.5?{x:W+30,w:44,h:30,k:0}:{x:W+30,w:30,h:30,k:1});
 for(const o of obs)o.x-=spd*dt;obs=obs.filter(o=>o.x>-60);
-for(const o of obs){if(Math.abs(o.x-px)<(o.w/2+r*.7)&&G-r-p.y+r>G-o.h+6){st='over';break}}
+for(const o of obs){if(Math.abs(o.x-px)<(o.w/2+r*L.hit)&&p.y<o.h-L.tol){st='over';break}}
 if(dist>=GOAL){dist=GOAL;st='home'}
-const m=Math.floor(dist);if(m>best){best=m;try{localStorage.setItem('berryBest',best)}catch(e){}bestEl.textContent='최고 기록: '+best+'m'}
+const m=Math.floor(dist);if(m>best){best=m;try{localStorage.setItem('berryBest_'+lvName,best)}catch(e){}bestEl.textContent='최고 기록: '+best+'m'}
 sc.textContent='집까지 남은 거리: '+Math.max(0,GOAL-m)+'m'}
 if(dist>GOAL-12)house(W-120-(GOAL-dist)*40);
 for(const o of obs)fish(o);
