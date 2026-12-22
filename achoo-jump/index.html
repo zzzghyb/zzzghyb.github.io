@@ -83,7 +83,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     <li>휴지 상자를 밟으면 콧물이 확 줄어요. 아래 발판에 떨어져도 괜찮지만, 한 화면 넘게 추락하거나 콧물이 꽉 차면 끝!</li>
     <li><b>온도차!</b> 찬 곳에 들어가면 재채기가 확 차고, 따뜻한 곳에 들어가면 김이 서려요. 구역을 연달아 빨리 넘으면 콤보 보너스!</li>
     <li>하늘색 발판은 젖어서 미끌, 초록은 좌우, 노랑은 위아래로 움직여요.</li>
-    <li><b>아이템</b>: 휴지(콧물↓), 핫팩(6초 동안 콧물 멈춤), 후추(재채기 꽉!), 마스크(추락 1번 막아줌), 코코아(콧물↓, 몸 가벼워짐). <b>선풍기는 함정!</b></li>
+    <li><b>아이템</b>: 휴지(콧물↓), 핫팩(6초 동안 콧물 멈춤), 후추(재채기 꽉!), 마스크(목숨 +1: 추락이나 콧물 폭발을 1번 막아줌), 코코아(콧물↓, 몸 가벼워짐). <b>선풍기는 함정!</b></li>
     <li>재채기를 너무 참으면… 아무 데로나 터져요.</li>
    </ul></details>
   </div>
@@ -246,7 +246,7 @@ function update(dt){
    s.mi=Math.max(s.mi,idx);s.pi=idx}
   if(s.charging){s.charge=Math.min(s.charge+135*dt,s.sneeze);const n=1+Math.floor(s.charge/25);if(n!==s.ehN){s.ehN=n;sfx.eh(n)}}
   if(s.sneeze>=100){s.sneeze=100;s.charging=false;sneeze(75,Math.random()*W,true);s.charge=0}
-  if(s.snot>=100){s.snot=100;end('콧물 폭발!')}
+  if(s.snot>=100){if(s.mask){s.mask=false;s.snot=40;s.shake=.3;say('마스크 세이브!',p.x,p.y-60,'#fff');sfx.save()}else{s.snot=100;end('콧물 폭발!')}}
  }
  for(const pl of s.plats){pl.py=pl.y;if(pl.vm){pl.ph+=pl.vs*dt;pl.y=pl.by+Math.sin(pl.ph)*pl.vm}if(pl.m){pl.x+=pl.m*dt;if(pl.x<0||pl.x+pl.w>W){pl.m*=-1;pl.x=Math.max(0,Math.min(W-pl.w,pl.x))}}}
  if(p.g){
@@ -379,7 +379,7 @@ function draw(t){
   cx.fillStyle='#173042';cx.fillText(txt,p.x,p.y-69)}
  cx.textAlign='start';
  cx.setTransform(sc,0,0,sc,0,0);{const vg=cx.createRadialGradient(W/2,H*.45,H*.35,W/2,H*.45,H*.85);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(20,10,30,.28)');cx.fillStyle=vg;cx.fillRect(0,0,W,H)}
- {const b=[];if(s.packT>0)b.push(['핫팩 '+Math.ceil(s.packT)+'초','#ff7a3d']);if(s.cocoaT>0)b.push(['코코아 '+Math.ceil(s.cocoaT)+'초','#a0643c']);if(s.mask)b.push(['마스크','#2a9fd8']);cx.font='15px Jua';let bx=10;for(const [tx,c] of b){const w=cx.measureText(tx).width+18;cx.fillStyle=c;rr(bx,10,w,26,13);cx.fill();cx.fillStyle='#fff';cx.fillText(tx,bx+9,28);bx+=w+6}}
+ {const b=[];if(s.packT>0)b.push(['핫팩 '+Math.ceil(s.packT)+'초','#ff7a3d']);if(s.cocoaT>0)b.push(['코코아 '+Math.ceil(s.cocoaT)+'초','#a0643c']);if(s.mask)b.push(['목숨 +1','#2a9fd8']);cx.font='15px Jua';let bx=10;for(const [tx,c] of b){const w=cx.measureText(tx).width+18;cx.fillStyle=c;rr(bx,10,w,26,13);cx.fill();cx.fillStyle='#fff';cx.fillText(tx,bx+9,28);bx+=w+6}}
  if(s.fog>0){cx.setTransform(sc,0,0,sc,0,0);const a=Math.min(1,s.fog/0.6);cx.fillStyle='rgba(235,245,250,'+(.82*a)+')';cx.fillRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,'+(.6*a)+')';for(let k=0;k<9;k++){cx.beginPath();cx.arc((k*97)%W,(k*151)%H,40+k%3*20,0,7);cx.fill()}cx.font='24px Jua';cx.textAlign='center';cx.fillStyle='rgba(60,90,110,'+a+')';cx.fillText('김 서림…',W/2,H*0.25);cx.textAlign='start'}
 }
 function drawKid(p,t,dk){
