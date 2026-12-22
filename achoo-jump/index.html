@@ -64,6 +64,14 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .skh{display:flex;align-items:center;gap:10px;margin-bottom:10px;font:20px/1 Jua,sans-serif}
 .skh span{margin-left:auto;font-size:16px}.skh span b{color:#d99a00}
 .skh button{min-height:40px;border:0;border-radius:12px;background:var(--nose);color:#fff;padding:0 14px;font:16px/1 Jua,sans-serif}
+.skh #skgv{background:#2a9fd8}
+.skall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.skall[hidden],#skone[hidden]{display:none}
+.skc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;border-radius:14px;border:2px solid rgba(128,128,128,.3);background:transparent;color:inherit}
+.skc:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.skc canvas{width:100%;height:84px;border-radius:10px;display:block}
+.skc b{font:14px/1.15 Jua,sans-serif}.skc small{font-size:13px;opacity:.75}
+.skc.on{border-color:#e8344e;background:rgba(232,52,78,.12)}.skc.lock canvas{filter:grayscale(.6) brightness(.8)}
 .pv{display:flex;align-items:center;gap:6px}
 #pvc{flex:1;height:220px;border-radius:16px;display:block;touch-action:pan-y}
 .arr{flex:none;width:44px;height:64px;border:0;border-radius:12px;background:rgba(128,128,128,.18);color:inherit;font:34px/1 Jua,sans-serif}
@@ -110,12 +118,15 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  </div>
  <div class="ov" id="skins" hidden>
   <div class="sk">
-   <div class="skh">스킨<span>코인 <b id="scoin">0</b></span><button id="skx">닫기</button></div>
+   <div class="skh">스킨<span>코인 <b id="scoin">0</b></span><button id="skgv">전체 보기</button><button id="skx">닫기</button></div>
+   <div class="skall" id="skall" hidden></div>
+   <div id="skone">
    <div class="pv"><button class="arr" id="skp" aria-label="이전 스킨">‹</button><canvas id="pvc"></canvas><button class="arr" id="skn" aria-label="다음 스킨">›</button></div>
    <h3 id="skname"></h3>
    <p class="skd" id="skdesc"></p>
    <button class="go skbuy" id="skbuy"></button>
    <div class="dots" id="skdots"></div>
+   </div>
    <p class="skm" id="skm"></p>
   </div>
  </div>
@@ -237,15 +248,19 @@ function buySkin(){const k=SKINS[si],m=$('skm');
  else if(pend!==k.id){pend=k.id;m.textContent='정말 살까요? 한 번 더 누르면 구매해요'}
  else{coins-=k.cost;owned.push(k.id);skin=k.id;pend=null;m.textContent=k.n+' 구매 완료!';sfx.combo(4)}
  saveShop();renderSkins()}
+function drawPreview(t){paintKid($('pvc'),SKINS[si],t,true)}
+function showAll(on){$('skall').hidden=!on;$('skone').hidden=on;$('skgv').textContent=on?'하나씩 보기':'전체 보기';
+ if(on){$('skall').innerHTML=SKINS.map((k,i)=>'<button class="skc'+(skin===k.id?' on':'')+(has(k)?'':' lock')+'" data-i="'+i+'"><canvas></canvas><b>'+k.n+'</b><small>'+(skin===k.id?'착용 중':has(k)?'보유':k.rec?k.rec+'m 해금':'코인 '+k.cost)+'</small></button>').join('');
+  $('skall').querySelectorAll('canvas').forEach((c,i)=>paintKid(c,SKINS[i],1000,false))}}
 function moveSkin(d){si=(si+d+SKINS.length)%SKINS.length;pend=null;$('skm').textContent='';renderSkins()}
-function drawPreview(t){const c=$('pvc'),r=c.getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio||1;
+function paintKid(c,k,t,badge){const r=c.getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio||1;
  if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}
- const k=SKINS[si],pc=c.getContext('2d'),main=cx,dk=dark();
+ const pc=c.getContext('2d'),main=cx,dk=dark();
  pc.setTransform(1,0,0,1,0,0);const g=pc.createLinearGradient(0,0,0,c.height);g.addColorStop(0,dk?'#24384a':'#d8eef9');g.addColorStop(1,dk?'#3a2a24':'#ffe1c4');pc.fillStyle=g;pc.fillRect(0,0,c.width,c.height);
- const sl=c.height/150;pc.setTransform(sl,0,0,sl,c.width/2,c.height-18*sl);
+ const sl=c.height/(badge?150:118);pc.setTransform(sl,0,0,sl,c.width/2,c.height-18*sl);
  pc.fillStyle='rgba(255,255,255,.35)';pc.beginPath();pc.ellipse(0,0,46,10,0,0,7);pc.fill();
  cx=pc;try{drawKid({x:0,y:0,g:{},face:1,vx:0,vy:0,ach:(t%2600)<380?.3:0},t,dk,k.id)}finally{cx=main}
- if(!has(k)){pc.setTransform(1,0,0,1,0,0);pc.font=(15*d)+'px Jua';const tx=k.rec?'잠김':'코인 '+k.cost,w=pc.measureText(tx).width+20*d;pc.fillStyle='rgba(30,20,40,.6)';pc.beginPath();pc.roundRect?pc.roundRect(c.width-w-10*d,10*d,w,28*d,14*d):pc.rect(c.width-w-10*d,10*d,w,28*d);pc.fill();pc.fillStyle='#fff';pc.fillText(tx,c.width-w,30*d)}
+ if(badge&&!has(k)){pc.setTransform(1,0,0,1,0,0);pc.font=(15*d)+'px Jua';const tx=k.rec?'잠김':'코인 '+k.cost,w=pc.measureText(tx).width+20*d;pc.fillStyle='rgba(30,20,40,.6)';pc.beginPath();pc.roundRect?pc.roundRect(c.width-w-10*d,10*d,w,28*d,14*d):pc.rect(c.width-w-10*d,10*d,w,28*d);pc.fill();pc.fillStyle='#fff';pc.fillText(tx,c.width-w,30*d)}
 }
 function toTitle(){reset();s.state='idle';$('tcoin').textContent=coins;$('tbest').textContent=best?'최고 기록 '+best+'m':'';$('start').hidden=false}
 const zones=[];
@@ -571,9 +586,11 @@ function loop(t){
 setChr(chr);toTitle();
 $('cm').addEventListener('click',()=>setChr('m'));
 $('cf').addEventListener('click',()=>setChr('f'));
-$('skb').addEventListener('click',()=>{audio();pend=null;$('skm').textContent='';si=Math.max(0,SKINS.findIndex(k=>k.id===skin));renderSkins();shopOpen=true;$('start').hidden=true;$('skins').hidden=false});
+$('skb').addEventListener('click',()=>{audio();pend=null;$('skm').textContent='';si=Math.max(0,SKINS.findIndex(k=>k.id===skin));showAll(false);renderSkins();shopOpen=true;$('start').hidden=true;$('skins').hidden=false});
 $('skx').addEventListener('click',()=>{shopOpen=false;$('skins').hidden=true;$('start').hidden=false;$('tcoin').textContent=coins});
 $('skp').addEventListener('click',()=>moveSkin(-1));$('skn').addEventListener('click',()=>moveSkin(1));$('skbuy').addEventListener('click',buySkin);
+$('skgv').addEventListener('click',()=>showAll($('skall').hidden));
+$('skall').addEventListener('click',e=>{const b=e.target.closest('.skc');if(!b)return;si=+b.dataset.i;pend=null;$('skm').textContent='';showAll(false);renderSkins()});
 {let sx=null;$('pvc').addEventListener('pointerdown',e=>{sx=e.clientX});$('pvc').addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>30)moveSkin(e.clientX<sx?1:-1);sx=null})}
 addEventListener('keydown',e=>{if($('skins').hidden)return;if(e.key==='ArrowLeft')moveSkin(-1);if(e.key==='ArrowRight')moveSkin(1)});
 requestAnimationFrame(loop);
