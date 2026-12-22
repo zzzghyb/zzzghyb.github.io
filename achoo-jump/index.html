@@ -341,7 +341,7 @@ function update(dt){
   if(p.vy>0)for(const pl of s.plats){if(py<=Math.max(pl.y,pl.py)+1&&p.y>=pl.y&&p.x>=pl.x-8&&p.x<=pl.x+pl.w+8){p.y=pl.y;p.vy=0;if(pl.wet){p.sv=Math.abs(p.vx)>30?p.vx*.8:(Math.random()<.5?-1:1)*90;say('미끌!',p.x,p.y-60,'#9fe3ff');sfx.slip()}else sfx.land();p.vx=0;p.g=pl;s.safe=pl.y;
    if(pl.it){useItem(pl.it);pl.it=null}break}}
  }
- if(s.state==='play')for(const c of s.coins)if(!c.got&&Math.abs(c.x-p.x)<28&&Math.abs(c.y-(p.y-38))<38){c.got=true;s.cg+=10;coins+=10;sfx.coin();if(s.cg%50===0)saveShop()}
+ if(s.state==='play')for(const c of s.coins)if(!c.got&&Math.abs(c.x-p.x)<28&&Math.abs(c.y-(p.y-38))<38){c.got=true;s.cg+=5;coins+=5;sfx.coin();if(s.cg%50===0)saveShop()}
  s.top=Math.max(s.top,-p.y);
  const tg=p.y-H*(shopOpen&&s.state==='idle'?0.9:0.55);s.camY+=(tg-s.camY)*Math.min(1,dt*(tg<s.camY?10:3));
  if(s.state==='play'&&!p.g&&p.y>s.safe+H*0.9){if(s.mask){s.mask=false;p.vy=-1000;p.vx=0;s.safe=p.y;spray(0);say('마스크 세이브!',p.x,p.y-60,'#fff');sfx.save()}else end('미끄러졌다!')}
