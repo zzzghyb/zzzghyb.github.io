@@ -208,7 +208,7 @@ const SKINS=[
  {id:'bear',d:'곰 귀 달린 포근한 갈색 후드. 겨울잠 자고 싶은 날 입어요.',n:'곰돌이 후드',rec:100,cl:'#b07a4f',cs:'#8a5a39',hood:'#b07a4f'},
  {id:'santa',d:'빨간 산타 옷에 하얀 털 장식. 재채기로 선물 배달 중!',n:'산타',rec:200,cl:'#e8344e',cs:'#b81d36',sc:'#fff',hood:'#e8344e'},
  {id:'peng',d:'부리 달린 펭귄 우비. 찬 구역에서 콧물이 25% 덜 나요.',n:'펭귄 우비',rec:300,cl:'#2b3550',cs:'#1c2238',hood:'#2b3550',perk:'찬 구역 콧물 25% 덜 남'},
- {id:'cat',d:'분홍 고양이 귀 후드. 에취 대신 냐취?',n:'고양이 후드',cost:150,cl:'#ffc2d6',cs:'#f29ab8',hood:'#ffc2d6'},
+ {id:'cat',d:'줄무늬 치즈냥 후드에 뾰족 귀, 수염, 꼬리까지. 에취 대신 냐취?',n:'고양이 후드',cost:150,cl:'#f6b26b',cs:'#d9823a',hood:'#f6b26b'},
  {id:'frog',d:'눈알 달린 개구리 우비. 비 오는 날도 개굴개굴.',n:'개구리 우비',cost:250,cl:'#7cc86a',cs:'#4f9a46',hood:'#7cc86a'},
  {id:'berry',d:'씨앗 콕콕 딸기 잠옷에 꼭지 모자. 새콤달콤한 맛.',n:'딸기 잠옷',cost:400,cl:'#ff5a6e',cs:'#d93a50',hood:'#ff5a6e'},
  {id:'gold',d:'황금 옷에 황금 목도리, 주변에 반짝이가 빙글빙글. 부자 인증!',n:'황금 세트',cost:800,cl:'#ffd23f',cs:'#d9a514',sc:'#ffd23f'}
@@ -478,6 +478,7 @@ function drawKid(p,t,dk,sid){
  if(boy){cx.beginPath();cx.ellipse(0,-58,21.5,19,0,0,7);ln(HS)}else{cx.beginPath();cx.moveTo(-21,-60);cx.quadraticCurveTo(-27,-38,-20,-27+hb);cx.quadraticCurveTo(-11,-31,-6,-36);cx.lineTo(6,-36);cx.quadraticCurveTo(11,-31,20,-27+hb);cx.quadraticCurveTo(27,-38,21,-60);cx.closePath();ln(HS)}
  // scarf tail
  cx.beginPath();cx.moveTo(-5,-34);cx.quadraticCurveTo(-16-sw,-33+Math.sin(t/110)*3,-28-sw,-27+wv);cx.lineTo(-25-sw,-20+wv);cx.quadraticCurveTo(-14-sw*.6,-26,-3,-28);cx.closePath();ln(SC);
+ if(K.id==='cat'){cx.lineCap='round';cx.beginPath();cx.moveTo(8,-13);cx.quadraticCurveTo(30,-12,25,-34);cx.quadraticCurveTo(23,-43,30,-45);cx.strokeStyle=O;cx.lineWidth=7.5;cx.stroke();cx.strokeStyle='#f6b26b';cx.lineWidth=4.5;cx.stroke();cx.strokeStyle='#b8621f';cx.lineWidth=4.5;cx.beginPath();cx.moveTo(29,-44.5);cx.lineTo(30,-45);cx.stroke()}
  // legs + boots
  const ly=air?-2:0;
  lb(-5,-14,-6,-5+ly,'#5d4b72',4.5);lb(5,-14,6,-5+ly,'#5d4b72',4.5);
@@ -507,10 +508,11 @@ function drawKid(p,t,dk,sid){
  const a=Math.sin(t/180)*3+(air?-2:0);cx.beginPath();cx.moveTo(-1,-80);cx.quadraticCurveTo(1,-96+a,11,-93+a);cx.quadraticCurveTo(4,-91+a,3,-80);ln(HR);
  const hat=K=>{const hc=K.hood;
   if(K.id==='bear'){for(const sx of[-1,1]){cx.beginPath();cx.arc(sx*15,-80,7,0,7);ln(hc);cx.fillStyle='#f2c4a8';cx.beginPath();cx.arc(sx*15,-80,3.5,0,7);cx.fill()}}
-  if(K.id==='cat'){for(const sx of[-1,1]){cx.beginPath();cx.moveTo(sx*7,-82);cx.lineTo(sx*18,-94);cx.lineTo(sx*20,-76);cx.closePath();ln(hc);cx.fillStyle='#ff8fb0';cx.beginPath();cx.moveTo(sx*11,-82);cx.lineTo(sx*17,-89);cx.lineTo(sx*18,-80);cx.closePath();cx.fill()}}
+  if(K.id==='cat'){for(const sx of[-1,1]){cx.beginPath();cx.moveTo(sx*6,-80);cx.lineTo(sx*17,-101);cx.lineTo(sx*21,-74);cx.closePath();ln(hc);cx.fillStyle='#ffb3c4';cx.beginPath();cx.moveTo(sx*10,-81);cx.lineTo(sx*16,-95);cx.lineTo(sx*18,-79);cx.closePath();cx.fill()}}
   if(K.id==='santa'){cx.beginPath();cx.moveTo(-14,-80);cx.quadraticCurveTo(10,-104,28,-88);cx.lineTo(14,-78);cx.closePath();ln(hc)}
   cx.beginPath();cx.ellipse(0,-60,23.5,24,0,Math.PI,0);cx.quadraticCurveTo(0,-74,-23.5,-60);cx.closePath();ln(hc);
   if(K.id==='santa'){cx.beginPath();cx.moveTo(-24,-61);cx.quadraticCurveTo(0,-76,24,-61);cx.lineWidth=7;cx.strokeStyle=O;cx.stroke();cx.lineWidth=5;cx.strokeStyle='#fff';cx.stroke();cx.beginPath();cx.arc(29,-87,5,0,7);ln('#fff')}
+  if(K.id==='cat'){cx.strokeStyle='#b8621f';cx.lineWidth=2.4;for(const [x1,y1,x2,y2] of [[-6,-83,-5,-76],[0,-85,0,-77],[6,-83,5,-76],[-17,-72,-13,-69],[17,-72,13,-69]]){cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke()}}
   if(K.id==='frog'){for(const sx of[-1,1]){cx.beginPath();cx.arc(sx*10,-82,7,0,7);ln('#fff');cx.fillStyle='#2a1f2b';cx.beginPath();cx.arc(sx*10,-81,3,0,7);cx.fill()}}
   if(K.id==='peng'){cx.fillStyle='#fff';for(const sx of[-1,1]){cx.beginPath();cx.arc(sx*7,-77,2.2,0,7);cx.fill()}cx.beginPath();cx.moveTo(-4,-72);cx.lineTo(4,-72);cx.lineTo(0,-67);cx.closePath();ln('#ffb020',1.2)}
   if(K.id==='berry'){cx.fillStyle='#ffe066';for(const [bx,by] of [[-12,-72],[-4,-79],[6,-76],[14,-70],[0,-70]]){cx.beginPath();cx.ellipse(bx,by,1.1,1.7,0,0,7);cx.fill()}for(let j=-1;j<=1;j++){cx.save();cx.translate(0,-84);cx.rotate(j*.7);cx.beginPath();cx.ellipse(0,-6,3.5,7,0,0,7);ln('#4fb35a',1.3);cx.restore()}}
@@ -536,6 +538,7 @@ function drawKid(p,t,dk,sid){
  // blush
  cx.fillStyle='rgba(255,110,150,.4)';cx.beginPath();cx.ellipse(-12.5,-42,4.2,2.4,0,0,7);cx.ellipse(12.5,-42,4.2,2.4,0,0,7);cx.fill();
  cx.strokeStyle='rgba(230,80,120,.75)';cx.lineWidth=1;for(const bx of[-12.5,12.5])for(let k=-1;k<=1;k++){cx.beginPath();cx.moveTo(bx+k*2.2+1,-43.6);cx.lineTo(bx+k*2.2-1,-40.4);cx.stroke()}
+ if(K.id==='cat'){cx.strokeStyle=O;cx.lineWidth=1;for(const sx of[-1,1]){cx.beginPath();cx.moveTo(sx*15,-45);cx.lineTo(sx*23,-47.5);cx.moveTo(sx*15,-43);cx.lineTo(sx*23,-42);cx.stroke()}}
  // nose
  const nr=1.7+s.snot/45+(ch?Math.sin(t/50)*.4:0);cx.fillStyle='rgba(255,90,110,.35)';cx.beginPath();cx.arc(1,-43.5,nr+2.5,0,7);cx.fill();cx.fillStyle='#ff5a6e';cx.beginPath();cx.arc(1,-43.5,nr,0,7);cx.fill();
  if(s.snot>20){const L=(s.snot-20)/80*12+Math.sin(t/260)*1.5;cx.fillStyle='rgba(170,225,110,.92)';rr(-.3,-42.5,2.6,L,1.3);cx.fill();cx.beginPath();cx.arc(1,-42.5+L,2.2,0,7);cx.fill()}
