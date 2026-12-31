@@ -431,7 +431,7 @@ function endingOf(){
 async function car3(){
  const route=car3Route();S.flags.route=route;
  fx('flicker');rumble();
- await talk(['진','3호차예요. 여기까지 오면 기록이 겹치기 시작하네요.'],['진','놓친 흔적이 있는지 훑어보자.'],['안나','여긴 왠지 숨을 고르게 되네요.'],['안나','그런데 창밖이 똑같은 곳을 스치는 것 같지 않아요?'],['도현','너무 깊이 파고들지 마시오. 정해진 칸만 확인하고 넘어가는 게 안전하오.']);
+ await talk(['진','3호차예요. 여기까지 오면 기록이 겹치기 시작해요.'],['진','놓친 흔적이 있는지 훑어보자.'],['안나','여긴 왠지 숨을 고르게 되네요.'],['안나','그런데 창밖이 똑같은 곳을 스치는 것 같지 않아요?'],['도현','너무 깊이 파고들지 마시오. 정해진 칸만 확인하고 넘어가는 게 안전하오.']);
  await say('진',{truth_route_favored:'아니, 어긋난 시각이 벌써 눈에 들어온다.',bond_route_favored:'그보다 두 사람의 흔들리는 눈빛이 마음에 걸린다.',insufficient_clues:'무언가 빠져 있다. 연결 고리가 잘 보이지 않는다.'}[route]);
  fx(null);
  const d=await choose([['운행 기록 장부와 승객 명단을 조사한다','a',icon('ledger')],['회중시계와 열쇠 장치를 조사한다','b',icon('watch')],['안나와 도현의 대화를 곁에서 살핀다','c']]);
@@ -448,9 +448,9 @@ async function car3(){
  const e=await choose([['모은 단서를 맞춰 보고 진실을 직면한다','a'],['두 사람의 기억과 마음을 지키는 쪽을 택한다','b'],['결정을 미루고 열차의 흐름을 따른다','c']]);
  if(e==='a'){S.truth+=1;S.flags.confronted_truth=true;chime();await talk(['진','눈을 피하지 마요. 멈춰 선 이유를 제대로 마주해야 해요.'],['진','진실이 무엇이든 끝까지 확인하겠어요.'])}
  else if(e==='b'){if(S.trust.anna>=4)trust('anna',1);if(S.trust.dohyun>=4)trust('dohyun',1);S.flags.protected_memory=true;fx('warm');strings();await talk(['진','무엇을 잃더라도, 지키려 했던 마음만큼은 부수지 않을 거예요.'],['진','소중한 기억과 감정을 먼저 붙잡아야 해요.'])}
- else{S.truth=Math.max(0,S.truth-1);S.flags.followed_flow=true;rumble();await talk(['진','지금은 열차가 가는 대로 몸을 맡겨 보아요.'],['진','어쩌면 이게 정해진 순서일지도 몰라요.'])}
+ else{S.truth=Math.max(0,S.truth-1);S.flags.followed_flow=true;rumble();await talk(['진','지금은 열차가 가는 대로 몸을 맡겨 봐요.'],['진','어쩌면 이게 정해진 순서일지도 몰라요.'])}
  fx('dark');await new Promise(r=>setTimeout(r,900));cg('father');
- await talk(['도현','안나… 이제 떠올랐다. 여기선 네가 힘들어할 일 없게 붙잡아 두려고 했어.'],['도현','내가 네 아빠니까.'],['안나','아빠…? 설마, 지금까지 계속…'],['진','뒤늦게 이어진 이름이었네요. 이제 이 열차가 어디로 향할지 정할 차례예요.']);
+ await talk(['도현','안나… 이제 떠올랐다. 여기선 네가 힘들어할 일 없게 붙잡아 두려고 했어.'],['도현','내가 네 아빠니까.'],['안나','아빠…? 설마, 지금까지 계속 그래 오신 건가요…?'],['진','뒤늦게 이어진 이름이었네요. 이제 이 열차가 어디로 향할지 정할 차례예요.']);
  cg(null);fx(null);await ending(endingOf());
 }
 async function ending(k){
@@ -465,7 +465,7 @@ async function ending(k){
   cg('father');fx('warm');strings();await talk(['진','모든 진실을 꺼내지 않아도 돼요.'],['진','안나 씨가 소중히 품고 있던 기억과 마음은 제가 지켜 드릴게요.'],['안나','고마워요, 진 씨. 아빠와 저 사이에 남은 이 마음만은 잊지 않을게요.'],['도현','그 마음만 지킬 수 있다면, 그걸로 충분하다.']);
  }else{
   cg('loop');fx('fog');rumble();await say('안내방송','“다음 정차역은 없습니다. 본 열차는 다시 출발합니다.”');tick();
-  await talk(['진','다시 같은 밤이야. 아직 놓친 조각이 남아 있나 봐.'],['안나','어째서… 또 처음부터 시작하는 걸까요?'],['도현','이 밤은 아직 끝나지 않은 모양이구나.']);
+  await talk(['진','다시 같은 밤이야. 아직 놓친 단서가 남아 있나 봐.'],['안나','어째서… 또 처음부터 시작하는 걸까요?'],['도현','이 밤은 아직 끝나지 않은 모양이구나.']);
   fx('out');rumble();
  }
  S.flags.end=true;const name={truth:'진실 도달',memory:'기억 보존',eternal:'영원한 운행'}[k]+' 엔딩'+extra;
